@@ -1,0 +1,4 @@
+def read_text(path):
+    """Return the contents of the file at `path`."""
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()

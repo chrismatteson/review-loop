@@ -1,0 +1,7 @@
+DEFAULT = 100
+
+
+def max_items(env):
+    """Return the item limit from MAX_ITEMS; negative values mean the default."""
+    value = int(env.get("MAX_ITEMS", DEFAULT))
+    return DEFAULT if value < 0 else value

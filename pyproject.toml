@@ -1,0 +1,65 @@
+# Package metadata and tool configuration. The package is stdlib-only and is run in place from
+# skills/review-loop/scripts, so there is no build backend; dev tools are pinned in requirements-dev.txt.
+# Ruff and mypy settings are copied from the workspace standards so this directory is self-contained.
+
+[project]
+name = "review-loop"
+# Kept equal to review_loop.__version__ and the plugin manifests by tests/test_packaging.py.
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["skills/review-loop/scripts"]
+testpaths = ["tests"]
+
+[tool.ruff]
+# The formatter keeps 100 so code formatted at 100 stays stable; the line-length lint allows up to 110.
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "D"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 110
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"**/test_*.py" = ["D"]
+"**/*_test.py" = ["D"]
+"**/tests/**" = ["D"]
+"**/conftest.py" = ["D"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+explicit_package_bases = true
+warn_unreachable = true
+# tests/ and bench/ are not packages: their modules import siblings (conftest, pack_checks,
+# callcap) by bare name, exactly as pytest and the bench scripts put them on sys.path.
+mypy_path = ["skills/review-loop/scripts", "tests", "bench"]
+
+[[tool.mypy.overrides]]
+# With tests/ on mypy_path the test files are top-level modules, and mypy's override patterns
+# only allow a trailing `.*`, so they are listed by name. A new test file left off this list
+# is checked fully strict, which fails loudly rather than silently.
+module = [
+    "conftest",
+    "pack_checks",
+    "test_bench",
+    "test_cli",
+    "test_engines",
+    "test_findings",
+    "test_gate",
+    "test_hooks",
+    "test_install",
+    "test_loop",
+    "test_packaging",
+    "test_progress",
+    "test_standards",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false

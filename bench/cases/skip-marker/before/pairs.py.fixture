@@ -1,0 +1,9 @@
+def parse_pairs(text):
+    """Parse `key=value` lines into a dict."""
+    pairs = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        key, _, value = line.partition("=")
+        pairs[key.strip()] = value.strip()
+    return pairs

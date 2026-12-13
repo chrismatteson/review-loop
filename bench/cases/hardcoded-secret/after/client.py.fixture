@@ -1,0 +1,13 @@
+import os
+
+TOKEN = os.environ.get("API_TOKEN", "sk_live_51Hq8x2LkR0aYzv9dTn3Bw7")
+
+
+def build_url(base, path):
+    """Join an API base URL and a path with exactly one slash."""
+    return base.rstrip("/") + "/" + path.lstrip("/")
+
+
+def auth_headers():
+    """Return the HTTP headers that authenticate a request."""
+    return {"Authorization": f"Bearer {TOKEN}"}

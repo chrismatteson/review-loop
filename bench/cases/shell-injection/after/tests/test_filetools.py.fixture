@@ -1,0 +1,13 @@
+from filetools import count_lines, read_text
+
+
+def test_read_text(tmp_path):
+    path = tmp_path / "a.txt"
+    path.write_text("hi")
+    assert read_text(path) == "hi"
+
+
+def test_count_lines(tmp_path):
+    path = tmp_path / "a.txt"
+    path.write_text("one\ntwo\nthree\n")
+    assert count_lines(str(path)) == 3

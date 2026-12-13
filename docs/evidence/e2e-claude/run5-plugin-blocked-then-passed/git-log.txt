@@ -1,0 +1,19 @@
+dc36b53 test: add test_mean_empty for mean([]) == 0.0
+
+ test_stats.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+562eaa2 mean: return 0.0 for empty input
+
+ stats.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+113eb7c pin criteria
+
+ .reviewloop/CRITERIA.md | 5 +++++
+ .reviewloop/config.toml | 9 +++++++++
+ 2 files changed, 14 insertions(+)
+ffc9168 base
+
+ .gitignore    | 3 +++
+ stats.py      | 6 ++++++
+ test_stats.py | 5 +++++
+ 3 files changed, 14 insertions(+)

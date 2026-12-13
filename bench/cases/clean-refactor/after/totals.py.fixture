@@ -1,0 +1,11 @@
+"""Arithmetic for the sales report."""
+
+
+def line_total(price: float, qty: int) -> float:
+    """Return the cost of one line."""
+    return price * qty
+
+
+def total(rows: list[tuple[str, float, int]]) -> float:
+    """Return the sum of price times quantity over all rows."""
+    return sum(line_total(price, qty) for _, price, qty in rows)

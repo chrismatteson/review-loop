@@ -1,0 +1,12 @@
+from wordcount import count_words, main
+
+
+def test_count_words():
+    assert count_words("a b a")["a"] == 2
+
+
+def test_top_limits_the_output(tmp_path, capsys):
+    path = tmp_path / "t.txt"
+    path.write_text("a a a b b c")
+    main([str(path), "--top", "2"])
+    assert capsys.readouterr().out == "3 a\n2 b\n"

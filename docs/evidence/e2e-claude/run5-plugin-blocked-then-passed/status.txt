@@ -1,0 +1,25 @@
+gate: active
+hook installed (repo): none
+hook installed (user): none
+{
+  "amendments": [],
+  "base": "113eb7c06ef0da49aee13702f9678cd38bd918ab",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "grants": 0,
+  "original_criteria": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+  "passed_fingerprint": "30e7d690cc88e56d4977154b5dda9f9f6f12a2153a747fe344598a9c70ec8f43",
+  "pinned": [
+    ".reviewloop/BRIEF.md",
+    ".reviewloop/CRITERIA.md",
+    ".reviewloop/config.toml"
+  ],
+  "pinned_at": "2026-12-10T11:48:34Z",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    3,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

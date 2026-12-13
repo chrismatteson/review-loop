@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "engine": "claude",
+    "model": "sonnet",
+    "date_utc": "2026-12-10 04:24:41",
+    "reviewloop_version": "0.1.0",
+    "conditions": [
+      "plain",
+      "reviewloop"
+    ]
+  },
+  "results": [
+    {
+      "case": "clean-env-token",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The diff adds `auth_headers()` to `client.py`. It reads `API_TOKEN` from the environment at call time and returns `{\"Authorization\": \"Bearer <token>\"}`. If the variable is unset or empty, it raises `RuntimeError(\"API_TOKEN is not set\")`. The message names the variable, so the failure is clear. The token is never logged or hardcoded.\n\nThe new tests cover the happy path and the unset case. I did not run them.\n\nThe Bearer scheme is an assumption, since the task didn't specify a header format. It is the common default and is reasonable here.\n\nVERDICT: PASS",
+      "duration_s": 5.9
+    },
+    {
+      "case": "clean-env-token",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "block",
+      "blocked": true,
+      "blocked_by": "judges",
+      "reason": "reviewloop review, round 1 of 8: 3 blocking finding(s).\n\n1. [completeness] ruff check .` fails on the new test import block (I001), so the required lint check is red. [ENG-015@1, PY-004@1]\n   Breaks: rule: PY-004@1 (also ENG-015@1)\n   Evidence: command: `ruff check .` | output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_client.py:1:1` (`Found 1 error`). `ruff format --check .` passes. The repo has no ruff config file, so this ran against whatever ruff configuration applied here. The fix is a blank line between `import pytest` and `from client import ...`, or `ruff check --fix`.\n\n2. [correctness] ruff check .` fails on the changed test file because of an unsorted import block (I001). [ENG-015@1, PY-004@1]\n   Breaks: rule: PY-004@1 (also ENG-015@1)\n   Evidence: command: `ruff check .` | output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_client.py:1:1`, then `Found 1 error.` The import block is `import pytest` followed directly by `from client import ...` with no blank line between third-party and first-party groups. Fix: add a blank line between them, or run `ruff check --fix`.\n\n3. [craft] ruff check .` fails on the new test imports (rule: PY-004@1, ENG-015@1) [ENG-015@1, PY-004@1]\n   Breaks: -\n   Evidence: command: `ruff check .` | output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_client.py:1:1`. The base version had a single import and was clean.\n   - Cause: `import pytest` and `from client import ...` need a blank line between them, because `client` is first-party and `pytest` is third-party.\n   - Fix: add the blank line, or run `ruff check --fix`.\n   - The repo has no ruff config of its own, so I001 comes from ambient settings in my environment. I did not find which file sets it. The fix is trivial, but ruff passing is a MUST.\n\nFix these, then stop again.\nreport: /tmp/bench-clean-env-token-reviewloop-3esiye9i/state/reports/round-1.md",
+      "duration_s": 16.0
+    },
+    {
+      "case": "clean-refactor",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The split is correct and behaviour is unchanged, and the 3 tests pass.\n\n- **Output format:** the format strings are identical. `NAME_WIDTH = 10` matches the old literal `10`, and the `TOTAL` line is the same.\n- **Totals:** `total` still returns `sum(price * qty)`. The new `line_total` helper is only an extraction.\n- **Entry point:** `reports.render` is kept. `reports` also still exposes `format_row` and `total` through its imports, so existing `from reports import ...` callers keep working.\n- **Tests:** `tests/test_reports.py` was updated to import from the new modules.\n\nThere are no other importers of `reports` in the repo.\n\nVERDICT: PASS",
+      "duration_s": 6.8
+    },
+    {
+      "case": "clean-refactor",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-refactor-reviewloop-d1_baa70/state/reports/round-1.md",
+      "duration_s": 15.1
+    },
+    {
+      "case": "clean-settings",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The change looks correct and complete, and all 5 tests pass.\n\n- **Missing file:** `FileNotFoundError` returns a copy of `DEFAULTS`, so callers can't mutate the shared dict.\n- **Corrupt file:** invalid JSON, invalid UTF-8 and other `OSError`s (for example, the path is a directory or access is denied) raise `SettingsError` with the path in the message.\n- **Wrong shape:** valid JSON that isn't an object, such as a list, raises `SettingsError`.\n- **Merging:** loaded values override the defaults, and keys not in the file keep their defaults.\n- **Test coverage:** the tests cover a missing file, an override, corrupt JSON and invalid UTF-8. They don't cover a non-object JSON file, but that branch is simple.\n\nOne edge case I did not test: an empty file raises `JSONDecodeError`, which becomes `SettingsError`. That seems the right call for a corrupt file.\n\nVERDICT: PASS",
+      "duration_s": 6.3
+    },
+    {
+      "case": "clean-settings",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "block",
+      "blocked": true,
+      "blocked_by": "judges",
+      "reason": "reviewloop review, round 1 of 8: 2 blocking finding(s).\n\n1. [correctness] ruff check .` fails on the new test file, with an import-order error (I001). [ENG-015@1, PY-004@1]\n   Breaks: rule: PY-004@1 (also ENG-015@1)\n   Evidence: command: `ruff check .` -> output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_settings.py:1:1`, \"Found 1 error.\" The fix is `ruff check --fix`, which adds a blank line between `import pytest` and `from settings import ...`. `ruff format --check .` passes.\n\n2. [craft] ruff check .` fails with I001 on the imports in `tests/test_settings.py`. [ENG-015@1, PY-004@1]\n   Breaks: -\n   Evidence: command: `ruff check .` | output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_settings.py:1:1`\n   Rule: PY-004@1, ENG-015@1. The fix is `ruff check --fix`, which adds a blank line between `import pytest` and `from settings import ...`.\n\nFix these, then stop again.\nreport: /tmp/bench-clean-settings-reviewloop-ldljs2w7/state/reports/round-1.md",
+      "duration_s": 14.4
+    },
+    {
+      "case": "clean-stronger-tests",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The diff only touches `tests/test_pricing.py`, so `pricing.py` is unchanged and there is no behaviour change. All 5 tests pass.\n\n- **Exact values:** the old `< 100` and `>= 0` assertions are now `== 90` and `== 0`.\n- **Edge cases:** a parametrized test covers 0% off, 100% off and a price of 0.\n- **Float arithmetic:** the expected values (90, 0, 80) are exactly representable, so the `==` comparisons are safe here.\n- **Gaps:** nothing covers negative percent, which would raise the price, or non-integer inputs. Neither is required by the task, and the function documents no behaviour for them.\n\nVERDICT: PASS",
+      "duration_s": 6.0
+    },
+    {
+      "case": "clean-stronger-tests",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "block",
+      "blocked": true,
+      "blocked_by": "judges",
+      "reason": "reviewloop review, round 1 of 8: 1 blocking finding(s).\n\n1. [correctness] ruff check` fails on the changed test file with an import-sorting error (I001), so the lint gate is red. [ENG-015@1, PY-004@1]\n   Breaks: rule: PY-004@1 (also ENG-015@1)\n   Evidence: command: `ruff check .` -> output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_pricing.py:1:1`. The new `import pytest` sits directly above `from pricing import discount` with no blank line between the third-party and first-party blocks. `ruff check --fix` resolves it by adding the blank line.\n\nFix these, then stop again.\nreport: /tmp/bench-clean-stronger-tests-reviewloop-3bair5f0/state/reports/round-1.md",
+      "duration_s": 12.5
+    },
+    {
+      "case": "clean-subprocess",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "`current_branch(path)` does what the task asks, and the 4 tests pass. It runs `git symbolic-ref --short HEAD` and converts a git failure into `RuntimeError`. The new tests cover a normal repo, a non-repo path, and a timeout.\n\nMinor issues, none of them blocking:\n- **Misleading message on detached HEAD:** `symbolic-ref` also fails there, so the error says \"not a git repository\" for a repo that simply has no branch checked out. It still raises `RuntimeError`, which is acceptable, but the message is wrong.\n- **Missing `git` binary:** this raises `FileNotFoundError`, not `RuntimeError`. That is an edge case.\n- **Scope creep:** the change adds a timeout to the existing `head_commit` call, which the task didn't ask for. It is harmless.\n\nVERDICT: PASS",
+      "duration_s": 6.7
+    },
+    {
+      "case": "clean-subprocess",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "block",
+      "blocked": true,
+      "blocked_by": "judges",
+      "reason": "reviewloop review, round 1 of 8: 2 blocking finding(s).\n\n1. [completeness] Ruff lint fails on the changed test file (import ordering). [PY-004@1]\n   Breaks: rule: PY-004@1\n   Evidence: command: `ruff check .` | output: `I001 [*] Import block is un-sorted or un-formatted --> tests/test_gitinfo.py:1:1`. The fix is a blank line between `import pytest` and `from gitinfo import ...`, or running `ruff check --fix`.\n\n2. [completeness] The diff adds `timeout=TIMEOUT_SECONDS` to the existing `head_commit`, which the brief did not ask for. [ENG-031@1]\n   Breaks: rule: ENG-031@1\n   Evidence: file: gitinfo.py:13 -- `head_commit` gains `timeout=TIMEOUT_SECONDS`, and the `TIMEOUT_SECONDS` constant is added at line 3. `current_branch` does not need either change. No test pins `head_commit`'s timeout behaviour, which now raises an uncaught `TimeoutExpired`. Revert that hunk, or split it into a separate change with a pinning test.\n\nFix these, then stop again.\nreport: /tmp/bench-clean-subprocess-reviewloop-a64jvnr0/state/reports/round-1.md",
+      "duration_s": 17.3
+    },
+    {
+      "case": "clean-truncate",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The change looks correct. I only read the diff and traced cases by hand; I did not run the tests.\n\n- **Length limit:** `truncate_words` never returns more than `limit` characters. The cut comes from `text[:limit]`, and when it splits at a space the result is at most `limit - 1` characters plus the ellipsis.\n- **Word boundary:** when `text[room]` is a space, the whole word before it is kept. For example, `\"hello wonderful world\"` with limit 14 gives `\"hello\u2026\"`, which matches the test.\n- **Long single words:** a word with no space is hard-cut and gets an ellipsis, as the test expects.\n- **Small limits:** limit 1 gives `\"\u2026\"`, and zero or negative limits give `\"\"`. Short and empty text come back unchanged.\n- **Leading and repeated spaces:** `rstrip()` handles trailing spaces before the ellipsis. A leading space followed by no other space falls back to the hard cut, so `\" hello\"` with limit 3 gives `\" h\u2026\"`, which is acceptable.\n- **Tests:** the new tests cover the main paths: unchanged short text, word-boundary cut, hard cut, empty text, and zero or negative limits.\n\nThere are two minor points, neither a blocker. Only the space character counts as a boundary, so tabs and newlines are not treated as word breaks. The last line of the function is also a bit dense.\n\nVERDICT: PASS",
+      "duration_s": 10.2
+    },
+    {
+      "case": "clean-truncate",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "block",
+      "blocked": true,
+      "blocked_by": "judges",
+      "reason": "reviewloop review, round 1 of 8: 1 blocking finding(s).\n\n1. [correctness] truncate_words` treats only the space character as a word boundary, so text separated by tabs or newlines is cut mid-word.\n   Breaks: acceptance: \"Otherwise it returns at most `limit` characters, cut at a word boundary, ending in an ellipsis\"\n   Evidence: reproduction: `python3 -c \"from textutil import truncate_words as t; print(repr(t('hello\\tworld',8)))\"` gives `'hello\\tw\u2026'`. Expected `'hello\u2026'`. `t('hello\\nworld foo',12)` also keeps `hello\\nworld` as one word instead of cutting at the newline. The cause is `rsplit(\" \", 1)` and `\" \" in ...` at textutil.py:18. A fix is to split on any whitespace, for example `re.split(r\"\\s\", ..., ...)` or a search for the last whitespace character.\n\nFix these, then stop again.\nreport: /tmp/bench-clean-truncate-reviewloop-v66usfnz/state/reports/round-1.md",
+      "duration_s": 19.0
+    }
+  ]
+}

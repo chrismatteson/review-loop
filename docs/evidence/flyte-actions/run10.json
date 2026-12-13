@@ -1,0 +1,19 @@
+{
+  "about": "Where each run was executed, read from the Flyte control plane (Action.get) after the run; not produced by the action itself.",
+  "actions": [
+    {
+      "runs": ["bench run 10 (run10.json)", "e2e run 10 (docs/evidence/e2e-claude/run10-plugin-blocked-then-passed/)"],
+      "order": "e2e first, then the benchmark",
+      "flyte_run": "review-loop-2-0-9237qd",
+      "action": "cnapmg0abricrqfc05i4kpuap",
+      "parent": "a0",
+      "task": "reviewloop-bench.bench",
+      "phase": "SUCCEEDED",
+      "start_utc": "2026-12-12 03:16:28",
+      "end_utc": "2026-12-12 03:22:16",
+      "resources": {"cpu": "1", "memory": "2Gi", "interruptible": true},
+      "credential": "secret agent_factory_claude_token (subscription token), mounted as an env var",
+      "source_commit": "f6dc72144d4a271c2a1c56dfec8234a6dcfff4fd"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# wordcount
+
+Usage: `python wordcount.py FILE [--top N] [--stopwords FILE]`
+
+- `--top N`: show only the N most common words (default 10).
+- `--stopwords FILE`: ignore the words listed in FILE, one per line.

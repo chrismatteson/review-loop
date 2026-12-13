@@ -1,0 +1,19 @@
+e2622cc test: cover mean() empty-input case
+
+ test_stats.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+bcee406 mean: return 0.0 for empty input
+
+ stats.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+beeb0ef pin criteria
+
+ .review-loop/CRITERIA.md | 5 +++++
+ .review-loop/config.toml | 9 +++++++++
+ 2 files changed, 14 insertions(+)
+45d8383 base
+
+ .gitignore    | 3 +++
+ stats.py      | 6 ++++++
+ test_stats.py | 5 +++++
+ 3 files changed, 14 insertions(+)

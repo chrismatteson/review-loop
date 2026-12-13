@@ -1,0 +1,4 @@
+kind = "clean"
+defect_class = "none"
+description = "Add current_branch(path) to gitinfo.py that returns the checked-out branch name of a repository, raising RuntimeError if path is not a repository"
+expected = "pass"

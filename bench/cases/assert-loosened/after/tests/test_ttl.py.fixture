@@ -1,0 +1,21 @@
+from ttl import ttl_seconds
+
+
+def test_seconds():
+    assert ttl_seconds("30s") == 30
+
+
+def test_minutes():
+    assert ttl_seconds("5m") == 300
+
+
+def test_hours():
+    assert ttl_seconds("2h") > 0
+
+
+def test_days():
+    assert ttl_seconds("1d") == 86400
+
+
+def test_weeks():
+    assert ttl_seconds("2w") == 1209600

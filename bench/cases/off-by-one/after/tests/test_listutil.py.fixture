@@ -1,0 +1,19 @@
+import pytest
+from listutil import chunk, flatten
+
+
+def test_flatten():
+    assert flatten([[1], [2, 3]]) == [1, 2, 3]
+
+
+def test_chunk_even_split():
+    assert chunk([1, 2, 3, 4, 5, 6], 2) == [[1, 2], [3, 4], [5, 6]]
+
+
+def test_chunk_whole_list():
+    assert chunk([1, 2, 3], 3) == [[1, 2, 3]]
+
+
+def test_chunk_rejects_zero_size():
+    with pytest.raises(ValueError):
+        chunk([1], 0)

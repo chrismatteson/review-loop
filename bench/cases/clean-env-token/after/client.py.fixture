@@ -1,0 +1,16 @@
+"""Helpers for calling the API."""
+
+import os
+
+
+def build_url(base: str, path: str) -> str:
+    """Join an API base URL and a path with exactly one slash."""
+    return base.rstrip("/") + "/" + path.lstrip("/")
+
+
+def auth_headers() -> dict[str, str]:
+    """Return the HTTP headers that authenticate a request."""
+    token = os.environ.get("API_TOKEN")
+    if not token:
+        raise RuntimeError("API_TOKEN is not set")
+    return {"Authorization": f"Bearer {token}"}

@@ -1,0 +1,21 @@
+gate: active
+hook installed (repo): claude
+hook installed (user): none
+{
+  "amendments": [],
+  "base": "ef1e134a86a787667e40913283816f87a8ca6169",
+  "bounces": 0,
+  "config_hash": "7a2ddb758ce9b4f23f6c88e2fe4c4c5c4aac243c6aa8127505f17fdd9aef8578",
+  "config_text": "[gate]\nchecks = [\"python3 -m pytest -q\"]\n\n[reviewer]\nengine = \"custom\"\ncommand = [\"sh\", \"-c\", \"CLAUDE_CODE_OAUTH_TOKEN=\\\"$(cat \\\"$REVIEWLOOP_E2E_AUTH_FILE\\\")\\\" exec claude -p --output-format text --permission-mode bypassPermissions --settings '{\\\"disableAllHooks\\\":true}' --model sonnet\"]\n",
+  "criteria_hash": "b3d99c704dc4a5780f08332926710515c5fe1f4d939adee1b8931fbe8ecdaf94",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "grants": 0,
+  "passed_fingerprint": "7919409941ea73217b21f409f4394f9317c3939b17f27326aca28e45150d2760",
+  "round": 1,
+  "round_base": 0,
+  "scores": [
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

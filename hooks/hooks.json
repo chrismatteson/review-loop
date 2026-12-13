@@ -1,0 +1,1 @@
+{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"python3 \"${CLAUDE_PLUGIN_ROOT}/skills/review-loop/scripts/review-loop.py\" hook --host claude","timeout":3600}]}]}}

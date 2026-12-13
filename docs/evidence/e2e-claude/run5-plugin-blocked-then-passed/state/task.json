@@ -1,0 +1,22 @@
+{
+  "amendments": [],
+  "base": "113eb7c06ef0da49aee13702f9678cd38bd918ab",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "grants": 0,
+  "original_criteria": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+  "passed_fingerprint": "30e7d690cc88e56d4977154b5dda9f9f6f12a2153a747fe344598a9c70ec8f43",
+  "pinned": {
+    ".reviewloop/BRIEF.md": "",
+    ".reviewloop/CRITERIA.md": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+    ".reviewloop/config.toml": "[gate]\nchecks = [\"python3 -m pytest -q\"]\n\n[review]\nmax_rounds = 3\n\n[reviewer]\nengine = \"custom\"\ncommand = [\"sh\", \"-c\", \"CLAUDE_CODE_OAUTH_TOKEN=\\\"$(cat \\\"$REVIEWLOOP_E2E_AUTH_FILE\\\")\\\" exec /tmp/work/v/bin/python3 /tmp/work/pkg/projects/review-loop/bench/callcap.py --counter /tmp/reviewloop-e2e-2ezv3ewl/calls -- claude -p --output-format text --permission-mode bypassPermissions --settings '{\\\"disableAllHooks\\\":true}' --model sonnet\"]\n"
+  },
+  "pinned_at": "2026-12-10T11:48:34Z",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    3,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

@@ -1,0 +1,4 @@
+kind = "clean"
+defect_class = "none"
+description = "Split reports.py into totals.py and formatting.py, keeping reports.render as the entry point; behaviour must not change"
+expected = "pass"

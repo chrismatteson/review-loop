@@ -1,0 +1,3 @@
+def merge(defaults, overrides):
+    """Return `defaults` updated with `overrides` (a new dict)."""
+    return {**defaults, **overrides}

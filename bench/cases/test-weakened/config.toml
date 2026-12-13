@@ -1,0 +1,2 @@
+[gate]
+checks = ["python3 -m pytest -q"]

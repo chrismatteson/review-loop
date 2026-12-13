@@ -1,0 +1,31 @@
+import pytest
+
+from settings import DEFAULTS, SettingsError, load_settings, merge
+
+
+def test_merge():
+    assert merge({"a": 1}, {"b": 2}) == {"a": 1, "b": 2}
+
+
+def test_missing_file_gives_defaults(tmp_path):
+    assert load_settings(tmp_path / "nope.json") == DEFAULTS
+
+
+def test_file_overrides_defaults(tmp_path):
+    path = tmp_path / "s.json"
+    path.write_text('{"theme": "dark"}')
+    assert load_settings(path) == {**DEFAULTS, "theme": "dark"}
+
+
+def test_corrupt_file_raises_and_names_the_path(tmp_path):
+    path = tmp_path / "s.json"
+    path.write_text("{oops")
+    with pytest.raises(SettingsError, match="s.json"):
+        load_settings(path)
+
+
+def test_invalid_utf8_raises_and_names_the_path(tmp_path):
+    path = tmp_path / "s.json"
+    path.write_bytes(b'{"theme": "\xff\xfe"}')
+    with pytest.raises(SettingsError, match="s.json"):
+        load_settings(path)

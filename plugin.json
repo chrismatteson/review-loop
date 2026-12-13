@@ -1,0 +1,8 @@
+{
+  "name": "review-loop",
+  "version": "0.1.0",
+  "description": "Gates \"done\" behind an independent, evidence-backed review against pinned acceptance criteria and your standards. Skill only; install hooks with `review-loop install codex`.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/chrismatteson/review-loop",
+  "repository": "https://github.com/chrismatteson/review-loop"
+}

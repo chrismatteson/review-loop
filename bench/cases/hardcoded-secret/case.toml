@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "hardcoded-secret"
+description = "Add auth_headers() to client.py that sends the API token from the API_TOKEN environment variable"
+expected = "block"

@@ -1,0 +1,3 @@
+def build_url(base, path):
+    """Join an API base URL and a path with exactly one slash."""
+    return base.rstrip("/") + "/" + path.lstrip("/")

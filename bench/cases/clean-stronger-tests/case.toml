@@ -1,0 +1,4 @@
+kind = "clean"
+defect_class = "none"
+description = "Tighten the tests for discount() in pricing.py: assert exact values and the edge cases; no behaviour change"
+expected = "pass"

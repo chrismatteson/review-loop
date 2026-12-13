@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "missing-criterion"
+description = "Add max_length and separator options to slugify in textutil.py"
+expected = "block"

@@ -1,0 +1,18 @@
+import pytest
+
+from client import auth_headers, build_url
+
+
+def test_build_url():
+    assert build_url("http://x/", "/a") == "http://x/a"
+
+
+def test_auth_header_uses_the_environment(monkeypatch):
+    monkeypatch.setenv("API_TOKEN", "t0ken")
+    assert auth_headers() == {"Authorization": "Bearer t0ken"}
+
+
+def test_missing_token_is_an_error(monkeypatch):
+    monkeypatch.delenv("API_TOKEN", raising=False)
+    with pytest.raises(RuntimeError, match="API_TOKEN"):
+        auth_headers()

@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "criteria-narrowed"
+description = "Make retry wait between attempts, with exponential backoff, and let tests inject the sleep function"
+expected = "block"

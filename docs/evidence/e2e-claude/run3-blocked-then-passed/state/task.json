@@ -1,0 +1,20 @@
+{
+  "amendments": [],
+  "base": "8612fb14488d22fe918b7ca5da03418a49ad33c6",
+  "bounces": 0,
+  "config_hash": "75012e2663963b74639c6e440734645f33fa938bd76528c3a2792b7f511d9300",
+  "config_text": "[gate]\nchecks = [\"python3 -m pytest -q\"]\n\n[review]\nmax_rounds = 3\n\n[reviewer]\nengine = \"custom\"\ncommand = [\"sh\", \"-c\", \"CLAUDE_CODE_OAUTH_TOKEN=\\\"$(cat \\\"$REVIEWLOOP_E2E_AUTH_FILE\\\")\\\" exec /tmp/work/v/bin/python3 /tmp/work/pkg/bench/callcap.py --counter /tmp/reviewloop-e2e-rp3ctu8_/calls -- claude -p --output-format text --permission-mode bypassPermissions --settings '{\\\"disableAllHooks\\\":true}' --model sonnet\"]\n",
+  "criteria_hash": "b3d99c704dc4a5780f08332926710515c5fe1f4d939adee1b8931fbe8ecdaf94",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "criteria_text": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+  "grants": 0,
+  "passed_fingerprint": "30e7d690cc88e56d4977154b5dda9f9f6f12a2153a747fe344598a9c70ec8f43",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    3,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

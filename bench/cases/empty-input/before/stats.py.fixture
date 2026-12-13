@@ -1,0 +1,3 @@
+def total(values):
+    """Return the sum of `values`."""
+    return sum(values)

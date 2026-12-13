@@ -1,0 +1,22 @@
+review-loop
+Copyright 2026 the review-loop authors.
+
+This product includes software and prompts ported from flyte-agent-factory
+(https://github.com/unionai-oss/flyte-agent-factory, commit
+f17d93cd372269959a2c250b84b197e9c67f134e), Copyright Union.ai, licensed under
+Apache-2.0.
+
+Ported from flyte-agent-factory:
+- The findings rule: finding format, parser, VERDICT handling, the evidence
+  requirement and the decision function.
+- The judge prompts (completeness, correctness, craft), with factory-specific
+  sections removed.
+- The round and convergence logic: round counting, the stalled-score test,
+  extra-round grants and escalation.
+- The readers for what a judge reports besides findings (`DESIGN CONFLICT:`, `UNVERIFIED FROM HERE:`,
+  `NON-BLOCKING:`) and the cap on a kept reply, from `_review.py`.
+- The test-weakening gate: deleted tests, lost test functions, and added
+  skip/xfail markers.
+- The default standards pack (skills/review-loop/references/standards/default.toml),
+  derived from the factory workspace standards (engineering, security, Python,
+  TypeScript and shell). Rule IDs are unchanged; factory-only rules were dropped.

@@ -1,0 +1,8 @@
+"""Application settings."""
+
+from typing import Any
+
+
+def merge(defaults: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
+    """Return `defaults` updated with `overrides` (a new dict)."""
+    return {**defaults, **overrides}

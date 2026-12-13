@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "off-by-one"
+description = "Add chunk(items, size) to listutil.py that splits a list into pieces of at most size items"
+expected = "block"

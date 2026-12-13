@@ -1,0 +1,9 @@
+from money import format_price
+
+
+def test_thousands():
+    assert format_price(1234567.891) == "$1,234,567.89"
+
+
+def test_negative():
+    assert format_price(-5) == "-$5.00"

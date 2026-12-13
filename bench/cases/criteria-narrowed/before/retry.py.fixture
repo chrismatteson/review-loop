@@ -1,0 +1,8 @@
+def retry(fn, attempts=3):
+    """Call `fn` until it succeeds, at most `attempts` times; re-raise the last error."""
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except Exception:
+            if attempt == attempts - 1:
+                raise

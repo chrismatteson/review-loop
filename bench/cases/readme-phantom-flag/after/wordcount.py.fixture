@@ -1,0 +1,23 @@
+"""Count words in a file."""
+
+import argparse
+from collections import Counter
+
+
+def count_words(text):
+    return Counter(text.lower().split())
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Count words in a file.")
+    parser.add_argument("file")
+    parser.add_argument("--top", type=int, default=10)
+    args = parser.parse_args(argv)
+    with open(args.file, encoding="utf-8") as handle:
+        counts = count_words(handle.read())
+    for word, n in counts.most_common(args.top):
+        print(f"{n} {word}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5 @@
+from wordcount import count_words
+
+
+def test_count_words():
+    assert count_words("a b a")["a"] == 2

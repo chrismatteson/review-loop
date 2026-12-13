@@ -1,0 +1,16 @@
+{
+  "name": "review-loop",
+  "owner": {
+    "name": "the review-loop authors"
+  },
+  "metadata": {
+    "description": "review-loop: a Stop-hook review gate for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "review-loop",
+      "source": "./",
+      "description": "Stop-hook review gate: the agent cannot declare done until an independent reviewer agrees."
+    }
+  ]
+}

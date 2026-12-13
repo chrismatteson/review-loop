@@ -1,0 +1,27 @@
+{
+  "about": "Where each run was executed, read from the Flyte control plane (Action.get) after the run; not produced by the action itself.",
+  "actions": [
+    {
+      "runs": [
+        "bench run 14 (run14.json)",
+        "e2e run 14 (docs/evidence/e2e-claude/run14-plugin-blocked-then-passed/)"
+      ],
+      "order": "e2e first, then the benchmark",
+      "flyte_run": "review-loop-4-0-dopj2y",
+      "action": "5s3tzj0gnuaie0l3z0r5pztme",
+      "parent": "a0",
+      "task": "reviewloop-bench.bench",
+      "phase": "SUCCEEDED",
+      "start_utc": "2026-12-13 00:14:01",
+      "end_utc": "2026-12-13 00:21:03",
+      "resources": {
+        "cpu": "1",
+        "memory": "2Gi",
+        "interruptible": true
+      },
+      "credential": "secret agent_factory_claude_token (subscription token), mounted as an env var",
+      "source_commit": "fd3152a5304e0e56875c4fef881d9ea079c4c4b6",
+      "environment": "a venv built from requirements-dev.txt (--require-hashes) first on PATH, so the gate's python3 -m pytest runs"
+    }
+  ]
+}

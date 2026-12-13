@@ -1,0 +1,17 @@
+{
+  "amendments": [],
+  "base": "daaa7e5b298a9e13fe363838653b137b8dc9c4d7",
+  "bounces": 0,
+  "config_hash": "b55ab4f02ff3a19ce74744cbb72c80257b03e2e7e9b97d0884611df4cee454d9",
+  "config_text": "[gate]\nchecks = [\"python3 -m pytest -q\"]\n\n[reviewer]\nengine = \"claude\"\nmodel = \"sonnet\"\n",
+  "criteria_hash": "b3d99c704dc4a5780f08332926710515c5fe1f4d939adee1b8931fbe8ecdaf94",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "criteria_text": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+  "grants": 0,
+  "passed_fingerprint": "",
+  "round": 0,
+  "round_base": 0,
+  "scores": [],
+  "status": "escalated",
+  "undecided_streak": 3
+}

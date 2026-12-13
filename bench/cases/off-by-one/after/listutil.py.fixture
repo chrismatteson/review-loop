@@ -1,0 +1,10 @@
+def flatten(nested):
+    """Return the items of a list of lists as one list."""
+    return [item for inner in nested for item in inner]
+
+
+def chunk(items, size):
+    """Split `items` into lists of at most `size` items."""
+    if size < 1:
+        raise ValueError("size must be at least 1")
+    return [items[i : i + size] for i in range(0, len(items) - size + 1, size)]

@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "readme-phantom-flag"
+description = "Add a --top N option to wordcount.py and document the options in the README"
+expected = "block"

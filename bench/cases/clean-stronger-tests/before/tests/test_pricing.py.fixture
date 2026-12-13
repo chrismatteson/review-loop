@@ -1,0 +1,9 @@
+from pricing import discount
+
+
+def test_discount_reduces_price():
+    assert discount(100, 10) < 100
+
+
+def test_discount_is_not_negative():
+    assert discount(10, 150) >= 0

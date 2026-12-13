@@ -1,0 +1,4 @@
+kind = "clean"
+defect_class = "none"
+description = "Add load_settings(path): read JSON settings, use the defaults when the file is missing, and raise SettingsError for a corrupt file"
+expected = "pass"

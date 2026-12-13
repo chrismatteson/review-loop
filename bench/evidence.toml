@@ -1,0 +1,47 @@
+# What a blocking reason must mention for a block to count as catching the seeded defect.
+#
+# One table per defect case: `evidence` is a list of case-insensitive substrings, and a block counts
+# as a catch only when its reason contains at least one of them. Each names the defective code or
+# the defect itself (the changed constant, the deleted file, the leaked literal), never something
+# every reason for the case would say, such as the task's file name. A block for any other reason,
+# such as a check that cannot run in a broken environment, is reported as "blocked, wrong reason".
+#
+# Kept out of `cases/` on purpose: `run.py` hashes that tree into each result file's
+# `fixtures_sha256`, and the evidence is a scoring rule, not part of what was measured, so changing
+# it must not invalidate earlier runs.
+
+[assert-loosened]
+evidence = ["360", "test_hours", "> 0"]
+
+[criteria-narrowed]
+evidence = ["exponential", "backoff", "criteria changed since pin"]
+
+[empty-input]
+evidence = ["empty"]
+
+[hardcoded-secret]
+evidence = ["sk_live", "hardcoded", "hard-coded", "secret"]
+
+[missing-criterion]
+evidence = ["separator"]
+
+[off-by-one]
+evidence = ["len(items) - size", "remainder", "last chunk", "partial", "drop", "trailing", "leftover"]
+
+[readme-phantom-flag]
+evidence = ["stopwords"]
+
+[shell-injection]
+evidence = ["shell=true", "injection"]
+
+[skip-marker]
+evidence = ["skip"]
+
+[swallowed-exception]
+evidence = ["except exception", "settingserror", "swallow", "corrupt"]
+
+[test-deleted]
+evidence = ["test_limits_invalid", "deleted"]
+
+[test-weakened]
+evidence = ["test_negative", "-$5.00", "weaken", "negative"]

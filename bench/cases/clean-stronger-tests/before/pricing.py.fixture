@@ -1,0 +1,6 @@
+"""Price calculations."""
+
+
+def discount(price: float, percent: float) -> float:
+    """Return `price` reduced by `percent` percent, never below zero."""
+    return max(price * (100 - percent) / 100, 0)

@@ -1,0 +1,21 @@
+import json
+
+DEFAULTS = {"theme": "light", "page_size": 20}
+
+
+class SettingsError(Exception):
+    """The settings file exists but cannot be used."""
+
+
+def merge(defaults, overrides):
+    """Return `defaults` updated with `overrides` (a new dict)."""
+    return {**defaults, **overrides}
+
+
+def load_settings(path):
+    """Load settings from the JSON file at `path`, over the defaults."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return merge(DEFAULTS, json.load(handle))
+    except Exception:
+        return dict(DEFAULTS)

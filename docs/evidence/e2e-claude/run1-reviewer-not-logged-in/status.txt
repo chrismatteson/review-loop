@@ -1,0 +1,19 @@
+gate: active
+hook installed (repo): claude
+hook installed (user): none
+{
+  "amendments": [],
+  "base": "daaa7e5b298a9e13fe363838653b137b8dc9c4d7",
+  "bounces": 0,
+  "config_hash": "b55ab4f02ff3a19ce74744cbb72c80257b03e2e7e9b97d0884611df4cee454d9",
+  "config_text": "[gate]\nchecks = [\"python3 -m pytest -q\"]\n\n[reviewer]\nengine = \"claude\"\nmodel = \"sonnet\"\n",
+  "criteria_hash": "b3d99c704dc4a5780f08332926710515c5fe1f4d939adee1b8931fbe8ecdaf94",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "grants": 0,
+  "passed_fingerprint": "",
+  "round": 0,
+  "round_base": 0,
+  "scores": [],
+  "status": "escalated",
+  "undecided_streak": 3
+}

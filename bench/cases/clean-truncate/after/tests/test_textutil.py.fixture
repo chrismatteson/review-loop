@@ -1,0 +1,35 @@
+from textutil import slugify, truncate_words
+
+
+def test_basic():
+    assert slugify("Hello World") == "hello-world"
+
+
+def test_punctuation_is_dropped():
+    assert slugify("  Fish & Chips!  ") == "fish-chips"
+
+
+def test_short_text_is_unchanged():
+    assert truncate_words("hello world", 11) == "hello world"
+
+
+def test_cuts_at_a_word_boundary():
+    assert truncate_words("hello wonderful world", 14) == "hello\u2026"
+
+
+def test_a_single_long_word_is_hard_cut():
+    assert truncate_words("extraordinary", 6) == "extra\u2026"
+
+
+def test_empty_text():
+    assert truncate_words("", 5) == ""
+
+
+def test_zero_or_negative_limit_gives_an_empty_string():
+    assert truncate_words("hello world", 0) == ""
+    assert truncate_words("hello world", -3) == ""
+
+
+def test_tabs_and_newlines_are_word_boundaries():
+    assert truncate_words("alpha\tbeta gamma", 9) == "alpha…"
+    assert truncate_words("alpha\nbeta gamma", 9) == "alpha…"

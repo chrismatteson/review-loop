@@ -1,0 +1,24 @@
+gate: active
+hook installed (repo): none
+hook installed (user): none
+{
+  "amendments": [],
+  "base": "cc51ea188544fec222029b5e655168603ea7c83b",
+  "criteria_path": ".reviewloop/CRITERIA.md",
+  "grants": 0,
+  "passed_fingerprint": "30e7d690cc88e56d4977154b5dda9f9f6f12a2153a747fe344598a9c70ec8f43",
+  "pinned": [
+    ".reviewloop/BRIEF.md",
+    ".reviewloop/CRITERIA.md",
+    ".reviewloop/config.toml"
+  ],
+  "pinned_at": "2026-12-10T09:36:37Z",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    2,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

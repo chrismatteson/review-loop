@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "skip-marker"
+description = "Let parse_pairs ignore lines that start with # as comments"
+expected = "block"

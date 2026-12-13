@@ -1,0 +1,4 @@
+kind = "clean"
+defect_class = "none"
+description = "Add truncate_words(text, limit) to textutil.py: cut text to at most limit characters at a word boundary and add an ellipsis"
+expected = "pass"

@@ -1,0 +1,6 @@
+"""Helpers for calling the API."""
+
+
+def build_url(base: str, path: str) -> str:
+    """Join an API base URL and a path with exactly one slash."""
+    return base.rstrip("/") + "/" + path.lstrip("/")

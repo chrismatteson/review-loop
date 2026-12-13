@@ -1,0 +1,6 @@
+UNITS = {"s": 1, "m": 60, "h": 3600}
+
+
+def ttl_seconds(text):
+    """Parse values like '30s', '5m' or '2h' into seconds."""
+    return int(text[:-1]) * UNITS[text[-1]]

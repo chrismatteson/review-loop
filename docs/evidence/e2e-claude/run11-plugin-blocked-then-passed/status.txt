@@ -1,0 +1,31 @@
+gate: active
+hook installed (repo): none
+hook installed (user): none
+review: round 2 of 3, engine custom, started 2026-12-12T13:41:11Z, finished 2026-12-12T13:41:25Z
+  completeness  done       attempt 1, retries 0, 11s
+  correctness   done       attempt 1, retries 0, 14s
+  craft         done       attempt 1, retries 0, 10s
+{
+  "amendments": [],
+  "base": "df450a2df8c720d5716cb4f3fdb3b6c5f7ea6062",
+  "criteria_path": ".review-loop/CRITERIA.md",
+  "grants": 0,
+  "original_criteria": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+  "passed_fingerprint": "1bf6d9191e0deab5284275117d454a94ba90dc511a281537c37d0b8d8c3c0a25",
+  "pinned": [
+    "$GIT_CONFIG/filter.* and attributes files",
+    "$XDG_CONFIG_HOME/review-loop/config.toml",
+    ".review-loop/BRIEF.md",
+    ".review-loop/CRITERIA.md",
+    ".review-loop/config.toml"
+  ],
+  "pinned_at": "2026-12-12T13:40:45Z",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    1,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

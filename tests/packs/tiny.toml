@@ -1,0 +1,18 @@
+pack = "tiny"
+version = "2026.12"
+
+[[rule]]
+id = "T-001"
+version = 1
+level = "MUST"
+title = "No secrets in code"
+text = "Never commit credentials."
+why = "Leaks."
+check = "grep for keys"
+
+[[rule]]
+id = "T-002"
+version = 1
+level = "SHOULD"
+title = "Prefer short functions"
+text = "Keep functions short."

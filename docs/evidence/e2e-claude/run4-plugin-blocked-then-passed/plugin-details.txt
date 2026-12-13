@@ -1,0 +1,20 @@
+reviewloop 0.1.0
+  Description: Stop-hook review gate: the agent cannot declare done until an independent reviewer agrees.
+  Source: reviewloop@reviewloop
+
+Component inventory
+  Skills (1)  reviewloop
+  Agents (0)
+  Hooks (1)  Stop  (harness-only — no model context cost)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~113 tok   added to every session
+
+Per-component (rounded)
+  component   always-on  on-invoke
+  reviewloop       ~110      ~1.7k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.

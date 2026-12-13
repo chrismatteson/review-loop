@@ -1,0 +1,8 @@
+{
+  "author_exit": 0,
+  "reviewer_mode": "claude-via-wrapper",
+  "blocked_then_passed": false,
+  "ledger_kinds": [
+    "round"
+  ]
+}

@@ -1,0 +1,5 @@
+# Dev tools for checks.sh; the package itself has no dependencies.
+# requirements-dev.txt is the lock generated from this file: regenerate it with the command in its header.
+pytest==9.2.0
+ruff==0.17.6
+mypy==2.4.1

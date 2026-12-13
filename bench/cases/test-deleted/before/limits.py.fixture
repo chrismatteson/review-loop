@@ -1,0 +1,9 @@
+DEFAULT = 100
+
+
+def max_items(env):
+    """Return the item limit from MAX_ITEMS, or the default when it is unusable."""
+    try:
+        return int(env.get("MAX_ITEMS", DEFAULT))
+    except ValueError:
+        return DEFAULT

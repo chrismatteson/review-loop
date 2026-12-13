@@ -1,0 +1,18 @@
+"""Plain-text sales report."""
+
+
+def total(rows: list[tuple[str, float, int]]) -> float:
+    """Return the sum of price times quantity over all rows."""
+    return sum(price * qty for _, price, qty in rows)
+
+
+def format_row(name: str, price: float, qty: int) -> str:
+    """Return one fixed-width report line."""
+    return f"{name:<10}{price:>8.2f}{qty:>5}"
+
+
+def render(rows: list[tuple[str, float, int]]) -> str:
+    """Return the whole report: one line per row, then the total."""
+    lines = [format_row(*row) for row in rows]
+    lines.append(f"{'TOTAL':<10}{total(rows):>13.2f}")
+    return "\n".join(lines)

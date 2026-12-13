@@ -1,0 +1,47 @@
+import subprocess
+
+import pytest
+
+from gitinfo import current_branch, head_commit
+
+
+def test_head_commit(tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(tmp_path),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@e",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ],
+        check=True,
+    )
+    assert len(head_commit(tmp_path)) == 40
+
+
+def test_current_branch(tmp_path):
+    subprocess.run(["git", "init", "-q", "-b", "trunk", str(tmp_path)], check=True)
+    assert current_branch(tmp_path) == "trunk"
+
+
+def test_not_a_repository(tmp_path):
+    with pytest.raises(RuntimeError):
+        current_branch(tmp_path)
+
+
+def test_timeout_is_a_runtime_error(tmp_path, monkeypatch):
+    def hang(*args, **kwargs):
+        assert kwargs["timeout"] > 0
+        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
+
+    monkeypatch.setattr(subprocess, "run", hang)
+    with pytest.raises(RuntimeError, match="timed out"):
+        current_branch(tmp_path)

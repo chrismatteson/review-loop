@@ -1,0 +1,11 @@
+"""Plain-text sales report."""
+
+from formatting import format_row, format_total
+from totals import total
+
+
+def render(rows: list[tuple[str, float, int]]) -> str:
+    """Return the whole report: one line per row, then the total."""
+    lines = [format_row(*row) for row in rows]
+    lines.append(format_total(total(rows)))
+    return "\n".join(lines)

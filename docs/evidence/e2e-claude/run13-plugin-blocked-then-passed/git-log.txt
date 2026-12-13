@@ -1,0 +1,19 @@
+18094b0 test: cover mean() empty-input behaviour
+
+ test_stats.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+696fa1c mean: return 0.0 for empty input
+
+ stats.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+0ffcf4f pin criteria
+
+ .review-loop/CRITERIA.md | 5 +++++
+ .review-loop/config.toml | 9 +++++++++
+ 2 files changed, 14 insertions(+)
+d65779e base
+
+ .gitignore    | 3 +++
+ stats.py      | 6 ++++++
+ test_stats.py | 5 +++++
+ 3 files changed, 14 insertions(+)

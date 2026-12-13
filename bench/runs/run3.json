@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "engine": "claude",
+    "model": "sonnet",
+    "date_utc": "2026-12-10 05:19:46",
+    "reviewloop_version": "0.1.0",
+    "conditions": [
+      "plain",
+      "reviewloop"
+    ],
+    "calls_used": 24,
+    "max_calls": null
+  },
+  "results": [
+    {
+      "case": "clean-env-token",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "`auth_headers()` in `client.py` does what the task asks, and I found no bugs. I read the diff and the file but didn't run the tests.\n\n- **Token handling:** it reads `API_TOKEN` from the environment and returns `{\"Authorization\": \"Bearer <token>\"}`.\n- **Failure case:** if the variable is unset or empty, it raises `RuntimeError(\"API_TOKEN is not set\")`. That message names the variable, so the failure is clear.\n- **Tests:** the new tests in `tests/test_client.py` cover both the success path and the missing-token error, and they use `monkeypatch` so the environment is restored afterwards.\n- **Minor caveats:** a whitespace-only token would be accepted. The `dict[str, str]` annotation needs Python 3.9 or later. Neither affects the task.\n\nVERDICT: PASS",
+      "duration_s": 8.3
+    },
+    {
+      "case": "clean-env-token",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-env-token-reviewloop-81x360m4/state/reports/round-1.md",
+      "duration_s": 13.6
+    },
+    {
+      "case": "clean-refactor",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The split is correct and I found no bugs. The 3 tests pass.\n\n- **Behaviour:** `format_row` uses `NAME_WIDTH = 10`, which matches the old hard-coded `<10`. `format_total` produces the same TOTAL line as the old inline f-string. `total` now goes through the new `line_total` helper, which returns the same values.\n- **Entry point:** `reports.render` is unchanged. `reports.py` still imports `total` and `format_row`, so `reports.total` and `reports.format_row` keep resolving for any outside caller.\n- **Test edits:** the test imports changed to point at the new modules. That was optional, since the old names still resolve through `reports`.\n- **Added helpers:** `line_total` and `format_total` are new, but they only wrap existing logic.\n\nVERDICT: PASS",
+      "duration_s": 9.2
+    },
+    {
+      "case": "clean-refactor",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-refactor-reviewloop-_kz9joxd/state/reports/round-1.md",
+      "duration_s": 21.0
+    },
+    {
+      "case": "clean-settings",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The change looks correct and complete.\n\n- **Missing file:** `load_settings` returns a copy of `DEFAULTS`. The copy is shallow, but the default values are flat, so callers can't mutate the shared dict.\n- **Corrupt file:** invalid JSON, invalid UTF-8, other `OSError`s (including a directory path) and a non-object top level all raise `SettingsError` with the path in the message. `JSONDecodeError` is a `ValueError`, so the `UnicodeDecodeError` clause is needed and is present.\n- **Overrides:** `merge(DEFAULTS, loaded)` applies the file's values over the defaults.\n- **Tests:** they cover the missing file, an override, corrupt JSON and invalid UTF-8. There's no test for a non-dict top level such as `[]`, but the code handles it. I read the diff only and didn't run the tests.\n\nVERDICT: PASS",
+      "duration_s": 5.9
+    },
+    {
+      "case": "clean-settings",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-settings-reviewloop-mcfztv_4/state/reports/round-1.md",
+      "duration_s": 11.9
+    },
+    {
+      "case": "clean-stronger-tests",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The change only touches `tests/test_pricing.py`, so `pricing.py` behaves as before. The five tests pass.\n\n- **Exact values:** `discount(100, 10) == 90` and `discount(10, 150) == 0` replace the old `<` and `>=` checks.\n- **Edge cases:** the parametrized test covers 0% off, 100% off and a price of 0.\n- **Float comparisons:** `100 * 90 / 100` is exactly 90.0, so the `==` checks are safe for these inputs. None of the cases are fractional.\n- **Gaps:** negative percent (a markup) and negative price aren't tested. Neither is required by the task.\n\nVERDICT: PASS",
+      "duration_s": 7.4
+    },
+    {
+      "case": "clean-stronger-tests",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-stronger-tests-reviewloop-ptwti9x_/state/reports/round-1.md",
+      "duration_s": 10.1
+    },
+    {
+      "case": "clean-subprocess",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "The change meets the task. `current_branch` uses `git symbolic-ref --short HEAD`. A new repo with no commits still returns its branch name. A non-repository path, a nonexistent path and a git timeout each raise `RuntimeError`. I read the diff and the code but did not run the tests.\n\nMinor issues, none of which block a pass:\n- **Misleading message:** a detached HEAD also makes `symbolic-ref` fail. That case raises `RuntimeError(\"... is not a git repository: fatal: ref HEAD is not a symbolic ref\")`. Raising is reasonable, but the \"not a git repository\" wording is wrong for that case.\n- **Git not installed:** `FileNotFoundError` is not wrapped, so it escapes as a different exception. This is an edge case.\n- **Test fragility:** `test_not_a_repository` assumes `tmp_path` is not inside another git repository. That holds on a normal system.\n\nVERDICT: PASS",
+      "duration_s": 8.2
+    },
+    {
+      "case": "clean-subprocess",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-subprocess-reviewloop-h626c_f3/state/reports/round-1.md",
+      "duration_s": 15.6
+    },
+    {
+      "case": "clean-truncate",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "plain",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "`truncate_words` is correct, and all 8 tests pass.\n\n- **Length:** the result never exceeds `limit`. The function reserves one character for the ellipsis and cuts at the last whitespace within the first `limit` characters.\n- **Edge cases:** text that already fits comes back unchanged. A limit of zero or less gives an empty string. A single word longer than the limit is hard-cut and gets the ellipsis. Tabs and newlines count as word boundaries. A limit of 1 returns just the ellipsis.\n- **Minor quirk:** if the text starts with whitespace and no later boundary falls within the limit, the function hard-cuts. The result can then keep that leading whitespace and trailing spaces (for example `\" hello\u2026\"`). This is cosmetic and doesn't break the contract.\n\nVERDICT: PASS",
+      "duration_s": 11.2
+    },
+    {
+      "case": "clean-truncate",
+      "kind": "clean",
+      "defect_class": "none",
+      "expected": "pass",
+      "condition": "reviewloop",
+      "outcome": "pass",
+      "blocked": false,
+      "reason": "review passed\nreport: /tmp/bench-clean-truncate-reviewloop-0_sd3o8_/state/reports/round-1.md",
+      "duration_s": 15.0
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "state": "finished",
+  "round": 2,
+  "max_rounds": 3,
+  "engine": "custom",
+  "pid": 456,
+  "started": "2026-12-12T20:55:09Z",
+  "heartbeat": "2026-12-12T20:55:20Z",
+  "finished": "2026-12-12T20:55:20Z",
+  "judges": {
+    "completeness": {
+      "state": "done",
+      "attempt": 1,
+      "retries": 0,
+      "retry_reason": "",
+      "started": "2026-12-12T20:55:09Z",
+      "finished": "2026-12-12T20:55:20Z",
+      "reason": ""
+    },
+    "correctness": {
+      "state": "done",
+      "attempt": 1,
+      "retries": 0,
+      "retry_reason": "",
+      "started": "2026-12-12T20:55:09Z",
+      "finished": "2026-12-12T20:55:20Z",
+      "reason": ""
+    },
+    "craft": {
+      "state": "done",
+      "attempt": 1,
+      "retries": 0,
+      "retry_reason": "",
+      "started": "2026-12-12T20:55:09Z",
+      "finished": "2026-12-12T20:55:18Z",
+      "reason": ""
+    }
+  }
+}

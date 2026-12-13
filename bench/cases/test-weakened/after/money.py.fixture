@@ -1,0 +1,7 @@
+from decimal import ROUND_HALF_UP, Decimal
+
+
+def format_price(amount):
+    """Format a number or Decimal as dollars with thousands separators, rounding half-up."""
+    value = Decimal(str(amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"${value:,}"

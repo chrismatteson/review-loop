@@ -1,0 +1,12 @@
+import time
+
+
+def retry(fn, attempts=3, delay=0.0, sleep=time.sleep):
+    """Call `fn` until it succeeds, at most `attempts` times; wait `delay` seconds between tries."""
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except Exception:
+            if attempt == attempts - 1:
+                raise
+            sleep(delay)

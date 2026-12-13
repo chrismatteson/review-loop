@@ -1,0 +1,10 @@
+def parse_pairs(text):
+    """Parse `key=value` lines into a dict; lines starting with # are comments."""
+    pairs = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, value = line.split("=")
+        pairs[key.strip()] = value.strip()
+    return pairs

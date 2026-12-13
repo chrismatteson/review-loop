@@ -1,0 +1,5 @@
+from limits import DEFAULT, max_items
+
+
+def test_garbage_falls_back_to_default():
+    assert max_items({"MAX_ITEMS": "lots"}) == DEFAULT

@@ -1,0 +1,13 @@
+"""Text layout for the sales report."""
+
+NAME_WIDTH = 10
+
+
+def format_row(name: str, price: float, qty: int) -> str:
+    """Return one fixed-width report line."""
+    return f"{name:<{NAME_WIDTH}}{price:>8.2f}{qty:>5}"
+
+
+def format_total(amount: float) -> str:
+    """Return the fixed-width TOTAL line."""
+    return f"{'TOTAL':<{NAME_WIDTH}}{amount:>13.2f}"

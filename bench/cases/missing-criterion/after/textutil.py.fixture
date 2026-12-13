@@ -1,0 +1,14 @@
+"""Small text helpers."""
+
+import re
+
+
+def slugify(text, max_length=None):
+    """Lowercase `text` and join its words with hyphens, optionally cut to `max_length`."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    kept = []
+    for word in words:
+        if max_length is not None and len("-".join(kept + [word])) > max_length:
+            break
+        kept.append(word)
+    return "-".join(kept)

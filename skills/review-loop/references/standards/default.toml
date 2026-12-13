@@ -1,0 +1,682 @@
+# review-loop default standards pack.
+# Derived from the flyte-agent-factory workspace standards (Apache-2.0, Union.ai); see NOTICE.
+# Rule IDs are kept unchanged. Dropped because they only make sense inside the factory:
+#   ENG-003: scratch-sandbox/promotion workflow specific to the factory
+#   ENG-005: pattern-demo format specific to the factory's demo projects
+#   ENG-010: deployment-profile repo layout specific to the factory
+#   ENG-012: requires the factory's separate UI verifier and ui-evidence gate
+#   ENG-013: describes how the factory's QA stage is built (review-loop itself is that verifier)
+#   ENG-014: builder-vs-verifier provider choice is review-loop's own engine selection, not a repo rule
+#   ENG-016: branch deletion policy of the factory's permanent repo
+#   ENG-026: owner-escalation/business-recommendation process of the factory
+# Rules whose text was reworded to remove factory-specific clauses: ENG-004, ENG-007, ENG-015, ENG-024, SH-001.
+# Workspace packs not included here (UX, BR, DEMO, MEDIA, TF); they ship later as optional packs.
+
+pack = "default"
+version = "2026.12"
+
+[[rule]]
+id = "ENG-001"
+version = 1
+level = "SHOULD"
+title = "Use a widely used library whenever one covers the need, rather than writing your own"
+text = "Use a widely used library whenever one covers the need, rather than writing your own; a recent release is a good sign, but a stable, finished library with no known security issues is fine too."
+why = "Hand-rolled code is a common AI anti-pattern and adds code to maintain."
+check = "For each new helper over about 20 lines, can you find a well-known library that does the same job? If yes, flag. The dependency must be acceptable: maintained or finished, licence compatible, no known CVEs, size proportionate."
+
+[[rule]]
+id = "ENG-002"
+version = 1
+level = "SHOULD"
+title = "Extend an existing file or module before creating a new one"
+text = "Extend an existing file or module before creating a new one; add a new file only when it has a clearly separate job."
+why = "Agents tend to create file after file, which spreads logic and duplicates code."
+check = "`git diff --name-status main | grep ^A`. Does every added file have a job no existing file covers?"
+
+[[rule]]
+id = "ENG-004"
+version = 1
+level = "MUST"
+title = "For production code, write a failing test that describes the behaviour before writing..."
+text = "For production code, write a failing test that describes the behaviour before writing the code, then make it pass and refactor; never delete, skip or weaken a test to get to green."
+why = "Without test-first discipline, agents pile up complexity and fake green (Beck's B+ Tree experiment; TDAD cut regressions about 70%)."
+check = "Tests added or changed must fail against the base non-test code and pass on head. A refactor with no behaviour change may say so explicitly. Removing, skipping or deleting tests requires the task criteria to ask for it."
+
+[[rule]]
+id = "ENG-006"
+version = 1
+level = "SHOULD"
+title = "Mock only at the system's outer edges, such as external APIs and paid services"
+text = "Mock only at the system's outer edges, such as external APIs and paid services; test your own code for real and assert on outcomes, not on which functions were called."
+why = "Over-mocking ties tests to implementation details and makes them brittle."
+check = "`grep -rn \"patch(\" tests/`. Is every patched target external? Are there any `assert_called` assertions on internal functions?"
+
+[[rule]]
+id = "ENG-007"
+version = 1
+level = "MUST"
+title = "Let errors crash loudly with a clear message"
+text = "Let errors crash loudly with a clear message; catch only specific errors you can actually handle; a broad catch is allowed only at a loop boundary, with a reason, and must report. Use `# noqa: CODE -- reason` with specific codes and a real reason when suppressing a lint."
+why = "Swallowed errors hide the traceback needed to fix the code, and catch-all handlers are nearly twice as common in AI code."
+check = "ruff check --isolated --select BLE001,E722,TRY002,TRY203,TRY400 .; inspect broad handlers and contextlib.suppress of Exception for swallowing, and noqa comments for specific codes with a reason."
+
+[[rule]]
+id = "ENG-008"
+version = 1
+level = "SHOULD"
+title = "Each module has one clear responsibility"
+text = "Each module has one clear responsibility; split a file when it covers several unrelated jobs, with size left to judgement."
+why = "Agents handle nearby code well and long-range dependencies poorly."
+check = "Can you describe the module's job in one sentence without using \"and\"?"
+
+[[rule]]
+id = "ENG-009"
+version = 1
+level = "MUST"
+title = "Every function name is a verb phrase that says what it does"
+text = "Every function name is a verb phrase that says what it does; no nicknames, even for central loops. Exceptions: main, properties, test functions, fixtures, validators and dunder methods."
+why = "You should be able to read a function's purpose without hunting through its body."
+check = "Does any function name lack a verb or need its body read to understand it? If yes, fail."
+
+[[rule]]
+id = "DOC-001"
+version = 1
+level = "MUST"
+title = "Agent instructions live in one short AGENTS.md per repo, with no CLAUDE.md, containing..."
+text = "Agent instructions live in one short AGENTS.md per repo, with no CLAUDE.md, containing only what an agent can't infer from the code, like custom commands and hard constraints."
+why = "ETH Zurich found that bloated or generated context files hurt agents, and AGENTS.md is read by both Codex and Claude Code."
+check = "`git ls-files '*CLAUDE.md'` is empty. Does every line in AGENTS.md state something the code can't show?"
+
+[[rule]]
+id = "DOC-002"
+version = 1
+level = "MUST"
+title = "Each repo has one to-the-point README"
+text = "Each repo has one to-the-point README; add a docs folder only when the README would otherwise get too long, and keep no other markdown files at the root."
+why = "Fewest documents possible."
+check = "`ls *.md` at the root returns only README.md and AGENTS.md."
+
+[[rule]]
+id = "DOC-003"
+version = 1
+level = "MUST"
+title = "Docs describe what the code does now"
+text = "Docs describe what the code does now; don't record abandoned approaches, and explain a rejected option only when someone would otherwise obviously try it again. History goes in commit messages."
+why = "Docs about dead ends are noise."
+check = "`grep -rniE \"we tried|removed|no longer|previously\" *.md docs/` returns nothing unjustified."
+
+[[rule]]
+id = "ENG-011"
+version = 1
+level = "SHOULD"
+title = "Use TOML for structured config"
+text = "Use TOML for structured config; use .env only for a few flat values."
+why = "TOML has types and nesting, and Python reads it natively."
+check = "Does any .env file contain nested or list-shaped values? If yes, fail."
+
+[[rule]]
+id = "ENG-015"
+version = 1
+level = "MUST"
+title = "Every language's standard formatter and linter runs as a required check before work..."
+text = "Every language's standard formatter and linter runs as a required check before work counts as done and in CI on every commit."
+why = "Style and lint should be enforced by machines, not by review."
+check = "The project's formatter and linter (for example `ruff format --check`, `ruff check`, `eslint`, `shellcheck`) pass locally and in CI."
+
+[[rule]]
+id = "ENG-017"
+version = 1
+level = "MUST"
+title = "Never log credentials or sensitive payloads"
+text = "Never log credentials or sensitive payloads."
+why = "Logs have a wider audience."
+check = "Inspect logging calls and captured failure logs for secrets and personal data."
+
+[[rule]]
+id = "ENG-018"
+version = 1
+level = "MUST"
+title = "Lock dependency versions for reproducible installation"
+text = "Lock dependency versions for reproducible installation."
+why = "Unbounded resolution changes behaviour."
+check = "Install using the committed lockfile or exact version manifest."
+
+[[rule]]
+id = "ENG-019"
+version = 1
+level = "MUST"
+title = "Make repeatable scripts safe to rerun"
+text = "Make repeatable scripts safe to rerun."
+why = "Retries must not destroy existing state."
+check = "Run provisioning twice in a disposable environment and compare resulting state."
+
+[[rule]]
+id = "ENG-020"
+version = 1
+level = "MUST"
+title = "Stop scripts on failed required steps"
+text = "Stop scripts on failed required steps."
+why = "Later commands must not publish partial success."
+check = "Inspect shell scripts for strict mode or explicit checks on every fallible required command."
+
+[[rule]]
+id = "ENG-021"
+version = 1
+level = "MUST"
+title = "Release files, connections and processes on failure"
+text = "Release files, connections and processes on failure."
+why = "Leaks accumulate under retries."
+check = "Inspect resource ownership and exercise cancellation or a failure after acquisition."
+
+[[rule]]
+id = "ENG-022"
+version = 1
+level = "MUST"
+title = "Make timezones and measurement units explicit"
+text = "Make timezones and measurement units explicit."
+why = "Ambiguous values produce wrong decisions."
+check = "Inspect persisted timestamps and numeric API fields for documented timezone and units."
+
+[[rule]]
+id = "ENG-023"
+version = 1
+level = "MUST"
+title = "Preserve compatibility or document a migration"
+text = "Preserve compatibility or document a migration."
+why = "Consumers need a safe upgrade."
+check = "Compare changed public interfaces and run the stated migration on old data."
+
+[[rule]]
+id = "ENG-024"
+version = 1
+level = "MUST"
+title = "Keep each source module under 1,500 lines"
+text = "Keep each source module under 1,500 lines; a module already over the limit may not grow. Applies to source modules, not to tests, migrations or vendored and generated files."
+why = "Agents handle nearby code well and long-range dependencies poorly; very large modules hide duplication and make every change expensive."
+check = "Count physical lines in each source module; a new module over the limit, or an existing one that grew past it, fails."
+
+[[rule]]
+id = "ENG-025"
+version = 1
+level = "SHOULD"
+title = "Choose deliberately which tests run, in which lane, and what they cost"
+text = "Choose deliberately which tests run, in which lane, and what they cost. A test gives the same result on every run for the same code: timing and concurrency tests control time or wait on the condition they check, never race the wall clock. A time bound is set from the test's measured run time, recorded beside it, not picked to make a run pass. A slow test earns its place by checking something a cheaper test cannot; when a cheaper test would check the same thing and save minutes per run, file it as follow-up rather than spend effort shaving seconds."
+why = "Suite time is paid on every review and CI run, and a test that fails at random blocks unrelated work; arbitrary bounds either flake under load or hide hangs."
+check = "For each new or raised timeout, new slow-lane test or test that failed without a code change: is its measured duration recorded, does it pass repeatedly in the slow-lane configuration, and would a cheaper test cover the same behaviour?"
+
+[[rule]]
+id = "ENG-027"
+version = 1
+level = "SHOULD"
+title = "Size the tests to the change"
+text = "Size the tests to the change. Each test checks a distinct behaviour or risk; cases that differ only in inputs are one table-driven test, and the same behaviour is asserted in one place, not again at every layer. A diff whose test lines far outnumber its code lines states why in the report (new surface, many reviewed cases); otherwise it is consolidated before review. Consolidation never drops a behaviour that is asserted today."
+why = "Reviewers read every test line; bloated suites hide which cases matter, slow every run and read as generated filler."
+check = "Compare added test and code lines. Are there near-duplicate tests that one table case would cover, or one behaviour asserted in several files? Does the report justify a high ratio?"
+
+[[rule]]
+id = "ENG-028"
+version = 1
+level = "MUST"
+title = "When the change can run against a real system the project can reach (a live service, a..."
+text = "When the change can run against a real system the project can reach (a live service, a deployment of it stood up in the session, the real CLI or browser), verify the acceptance behaviour there, not only in mocked tests, and record the commands, results and evidence. Before reporting a live check NOT RUN, look for a way to run it; NOT RUN then names what was tried, what is missing and what would make it runnable. Verify it the way it will actually be used: as the affected user or caller (their permissions, not an admin's), from a cold start (no warmed caches or prior state), and on each backend or configuration production runs; a missing backend that can be started locally (a container) is stood up, not skipped. A NOT RUN on the change's core claim means the work is not done: escalate it instead of reporting DONE."
+why = "Mocked tests prove the code matches the author's model of the system, not the system; authorization, data isolation and integration bugs live in that gap, and a change reported as tested when only mocks ran cannot be trusted."
+check = "Does the report show live evidence for each acceptance behaviour that a reachable system could exercise? Does every NOT RUN say what was tried and what is missing?"
+
+[[rule]]
+id = "ENG-029"
+version = 1
+level = "SHOULD"
+title = "Write code a reviewer can trust at a glance"
+text = "Write code a reviewer can trust at a glance. Keep one source of truth for a rule (an allowlist and the code it guards must not be able to drift apart silently; a test ties them together), give each entry of a security allowlist its reason or a pointer to where it was reviewed, prefer plain logic to clever expressions (or explain the trick in a comment), and do not branch where a default argument or a single call does the same thing."
+why = "Review effort goes to code that looks surprising; small obscurities and duplicated rules are where reviewers lose trust and where later edits break the guarantee."
+check = "For each allowlist, deny-list or duplicated rule: is there one source of truth or a test that binds the copies, and is each entry justified? Are there expressions that need a second read without a comment, or redundant branches?"
+
+[[rule]]
+id = "ENG-030"
+version = 1
+level = "MUST"
+title = "Derive scope from the outcome, not from the code"
+text = "Derive scope from the outcome, not from the code. State the outcome the change exists for in the requester's words, then find the change surface by tracing what the affected user or caller actually does (every request, path and dependency involved), and change that. Each difference between the traced surface and the delivered change is a recorded decision: widen only when the problem is clearly wider and the wider change has material benefit, or is as easy with the same benefit and no downside, and include what the extra surface costs to verify; narrow only with the reason."
+why = "Starting from the code invites scope drift in both directions: enabling everything that technically can be enabled, and missing a dependency the user's path needs (one authorization change enabled 35 dashboard panels where the page used six, and missed the name lookups one of them depended on)."
+check = "Does the report state the outcome and the traced surface (what the user's path calls)? Does every part of the diff map to that surface or to a recorded widening decision with its benefit and verification cost? Is anything on the traced path left unchanged without a reason?"
+
+[[rule]]
+id = "ENG-031"
+version = 1
+level = "MUST"
+title = "One change, one purpose"
+text = "One change, one purpose. A change the stated outcome does not need goes in a separate change, or is left out. Before altering shared behaviour (error handling, retries, authentication, caching), pin the current behaviour with a test, then change only what the outcome requires."
+why = "Ride-along improvements are reviewed least and break things the author did not set out to touch (a retry tweak inside an authorization change regressed 401 handling)."
+check = "Does every hunk serve the stated outcome? For any change to shared behaviour, is there a test that pinned the old behaviour first, and does it still pass where behaviour was meant to stay the same?"
+
+[[rule]]
+id = "SEC-001"
+version = 1
+level = "MUST"
+title = "Read secrets from a secret store"
+text = "Read secrets from a secret store; never embed them in code, logs, history or images."
+why = "Published credentials cannot be recalled."
+check = "Run a secret scanner over the tree and history and inspect image build arguments."
+
+[[rule]]
+id = "SEC-002"
+version = 1
+level = "MUST"
+title = "Grant only required IAM roles, token scopes and filesystem permissions"
+text = "Grant only required IAM roles, token scopes and filesystem permissions."
+why = "Compromise must have a bounded impact."
+check = "List configured IAM actions, token scopes and filesystem modes; map each to an exercised operation and flag grants without a required operation."
+
+[[rule]]
+id = "SEC-003"
+version = 1
+level = "MUST"
+title = "Validate untrusted inputs at each trust boundary"
+text = "Validate untrusted inputs at each trust boundary."
+why = "Internal assumptions do not constrain callers."
+check = "Exercise malformed, oversized and out-of-range inputs at public entry points."
+
+[[rule]]
+id = "SEC-004"
+version = 1
+level = "MUST"
+title = "Use argument arrays, parameterised SQL and confined paths for untrusted values"
+text = "Use argument arrays, parameterised SQL and confined paths for untrusted values."
+why = "String interpolation enables injection."
+check = "Inspect subprocess, query and file access calls and test shell metacharacters and traversal inputs."
+
+[[rule]]
+id = "SEC-005"
+version = 1
+level = "MUST"
+title = "Pin dependencies and images to reviewed versions or digests from trusted sources"
+text = "Pin dependencies and images to reviewed versions or digests from trusted sources."
+why = "Build inputs are executable supply-chain inputs."
+check = "Confirm clean installs use the committed lockfile, images use reviewed immutable digests, and each package index or image registry matches the documented trusted sources."
+
+[[rule]]
+id = "SEC-006"
+version = 1
+level = "MUST"
+title = "Require authentication and deny unauthorised requests by default"
+text = "Require authentication and deny unauthorised requests by default."
+why = "Accidental exposure is a breach."
+check = "Call every network endpoint without credentials and with insufficient privileges; document intentional public endpoints."
+
+[[rule]]
+id = "SEC-007"
+version = 1
+level = "MUST"
+title = "Minimise personal data and restrict its storage, retention and output"
+text = "Minimise personal data and restrict its storage, retention and output."
+why = "Data not retained cannot leak."
+check = "Inspect schemas, output samples and retention settings against documented needs."
+
+[[rule]]
+id = "SEC-008"
+version = 1
+level = "MUST"
+title = "Use TLS with certificate validation across untrusted networks"
+text = "Use TLS with certificate validation across untrusted networks."
+why = "Transport interception exposes credentials and data."
+check = "Inspect client verification settings and service TLS configuration."
+
+[[rule]]
+id = "SEC-009"
+version = 1
+level = "MUST"
+title = "Enable encryption at rest for generated persistent infrastructure"
+text = "Enable encryption at rest for generated persistent infrastructure."
+why = "Lost storage must not reveal plaintext."
+check = "Inspect storage encryption settings in the infrastructure plan."
+
+[[rule]]
+id = "SEC-010"
+version = 1
+level = "MUST"
+title = "Do not expose administrative ports to 0.0.0.0/0 or ::/0"
+text = "Do not expose administrative ports to 0.0.0.0/0 or ::/0."
+why = "Administrative access needs a restricted boundary."
+check = "Inspect firewall and security-group plans for globally open admin ports."
+
+[[rule]]
+id = "SEC-011"
+version = 1
+level = "SHOULD"
+title = "Audit security-relevant actions without sensitive payloads"
+text = "Audit security-relevant actions without sensitive payloads."
+why = "Incidents need an attributable timeline."
+check = "Trigger an access change and confirm actor, action, target, time and outcome are recorded."
+
+[[rule]]
+id = "PY-001"
+version = 1
+level = "MUST"
+title = "Public modules, classes and functions get a docstring, one line unless callers need..."
+text = "Public modules, classes and functions get a docstring, one line unless callers need details like errors or side effects; private helpers get none, and comments only explain why something non-obvious is done."
+why = "This follows PEP 8 and PEP 257, and avoids comment bloat."
+check = "`ruff check --select D .` passes with pydocstyle convention pep257 for public names; test files are exempt from docstrings wherever they are (`**/test_*.py`, `**/*_test.py`, `**/tests/**`, `conftest.py`; the shipped ruff baseline ignores `D` for them)."
+
+[[rule]]
+id = "PY-002"
+version = 1
+level = "SHOULD"
+title = "Prefer passing state explicitly through arguments or an object over changing..."
+text = "Prefer passing state explicitly through arguments or an object over changing module-level variables; module-level constants are fine."
+why = "Hidden shared state makes testing hard and leaks between tests and restarts."
+check = "`grep -rn \"^\\s*global \" src/` returns little or nothing."
+
+[[rule]]
+id = "PY-003"
+version = 1
+level = "SHOULD"
+title = "Expose operational tasks as subcommands of one installed command declared in..."
+text = "Expose operational tasks as subcommands of one installed command declared in pyproject.toml, with the logic living in the library; no loose scripts, and no subcommand that just wraps a single existing command."
+why = "The command line should be a thin consumer of the library."
+check = "`ls ops/ scripts/` is empty or absent, and `[project.scripts]` declares the CLI."
+
+[[rule]]
+id = "PY-004"
+version = 1
+level = "MUST"
+title = "Run Ruff lint and format checks"
+text = "Run Ruff lint and format checks."
+why = "Consistent tooling catches common errors and enforces consistent formatting."
+check = "ruff check . && ruff format --check ."
+
+[[rule]]
+id = "PY-005"
+version = 1
+level = "MUST"
+title = "Run behaviour tests with pytest"
+text = "Run behaviour tests with pytest."
+why = "Runtime paths need executable evidence."
+check = "python -m pytest"
+
+[[rule]]
+id = "PY-007"
+version = 1
+level = "MUST"
+title = "Do not use mutable default arguments"
+text = "Do not use mutable default arguments."
+why = "Defaults persist across calls and can leak state between callers."
+check = "Run Ruff B006 and inspect function defaults; call stateful helpers twice to confirm independent results."
+
+[[rule]]
+id = "PY-008"
+version = 1
+level = "MUST"
+title = "Use context managers for owned files, connections and locks"
+text = "Use context managers for owned files, connections and locks."
+why = "Resources must close when an operation fails."
+check = "Inspect resource acquisition for with or async with; exercise an exception inside the owned lifetime and confirm release."
+
+[[rule]]
+id = "PY-009"
+version = 1
+level = "MUST"
+title = "Pass subprocess arguments as a sequence, avoid shell=True, and bound execution time"
+text = "Pass subprocess arguments as a sequence, avoid shell=True, and bound execution time."
+why = "Shell expansion enables injection and stalled children block workers."
+check = "Inspect subprocess calls for argument arrays and timeouts; test a failed child and a child that exceeds the timeout."
+
+[[rule]]
+id = "PY-010"
+version = 1
+level = "MUST"
+title = "Keep unit tests independent of live networks and wall-clock timing"
+text = "Keep unit tests independent of live networks and wall-clock timing."
+why = "External services and real sleeps make failures intermittent."
+check = "Inspect unit tests for HTTP calls, current-time reads and sleeps; replace them with injected fakes or controlled clocks and run with network access disabled."
+
+[[rule]]
+id = "PY-011"
+version = 1
+level = "MUST"
+title = "Declare package metadata in pyproject.toml and commit a dependency lockfile"
+text = "Declare package metadata in pyproject.toml and commit a dependency lockfile."
+why = "Installations must use the same resolved dependency graph."
+check = "Install from a clean environment using the documented frozen or locked install command; confirm it leaves the lockfile unchanged."
+
+[[rule]]
+id = "PY-012"
+version = 1
+level = "MUST"
+title = "Keep blocking work out of async functions and preserve cancellation"
+text = "Keep blocking work out of async functions and preserve cancellation."
+why = "A blocked loop stalls unrelated requests and swallowed cancellation prevents shutdown."
+check = "Inspect async paths for blocking I/O and sleeps; use async APIs or asyncio.to_thread, then cancel an in-flight task and confirm cleanup completes and cancellation propagates."
+
+[[rule]]
+id = "PY-014"
+version = 1
+level = "MUST"
+title = "Type public interfaces and run the type checker (mypy or Pyright)"
+text = "Type public interfaces and run the type checker (mypy or Pyright)."
+why = "Annotations only protect callers when checked."
+check = "mypy .; inspect public parameters and return types for missing annotations; test files (`**/test_*.py`, `**/*_test.py`, `**/tests/**`, `conftest.py`) are exempt from disallow_untyped_defs and disallow_incomplete_defs, and so may call their own untyped helpers (disallow_untyped_calls)."
+
+[[rule]]
+id = "TS-001"
+version = 1
+level = "MUST"
+title = "Type-check without emitting output"
+text = "Type-check without emitting output."
+why = "Type errors must fail the build."
+check = "tsc --noEmit"
+
+[[rule]]
+id = "TS-002"
+version = 1
+level = "MUST"
+title = "Run ESLint and Prettier checks"
+text = "Run ESLint and Prettier checks."
+why = "Shared tooling makes style review repeatable."
+check = "eslint . && prettier --check ."
+
+[[rule]]
+id = "TS-003"
+version = 1
+level = "MUST"
+title = "Enable strict TypeScript checking for application source"
+text = "Enable strict TypeScript checking for application source."
+why = "Implicitly nullable or untyped values move failures to runtime."
+check = "Run npx tsc --showConfig and confirm strict is true with no disabled strict sub-options; confirm source files are included."
+
+[[rule]]
+id = "TS-004"
+version = 1
+level = "MUST"
+title = "Use unknown and narrow it instead of any unless an exception is justified"
+text = "Use unknown and narrow it instead of any unless an exception is justified."
+why = "Any bypasses checks for all downstream consumers."
+check = "Run typed ESLint and inspect explicit any, assertions and suppression comments; require a specific reason for each escape hatch."
+
+[[rule]]
+id = "TS-005"
+version = 1
+level = "MUST"
+title = "Handle discriminated unions exhaustively"
+text = "Handle discriminated unions exhaustively."
+why = "New variants must produce a compile-time review signal."
+check = "Run ESLint switch-exhaustiveness-check; inspect non-switch dispatch for a never assertion and reject defaults that silently swallow new variants."
+
+[[rule]]
+id = "TS-006"
+version = 1
+level = "MUST"
+title = "Await or return promises and handle rejected background work explicitly"
+text = "Await or return promises and handle rejected background work explicitly."
+why = "Unobserved rejections can drop work or terminate the process."
+check = "Run ESLint no-floating-promises and no-misused-promises; inspect intentional background tasks for an attached error handler and exercise rejection."
+
+[[rule]]
+id = "TS-007"
+version = 1
+level = "MUST"
+title = "Validate untrusted data at runtime before using domain types"
+text = "Validate untrusted data at runtime before using domain types."
+why = "Type assertions do not validate network, storage or user input."
+check = "Inspect input boundaries for schema validation such as Zod or an existing equivalent; test malformed and missing fields and confirm rejection before side effects."
+
+[[rule]]
+id = "TS-008"
+version = 1
+level = "MUST"
+title = "Commit the package-manager lockfile and use frozen installs in CI"
+text = "Commit the package-manager lockfile and use frozen installs in CI."
+why = "Dependency resolution must be repeatable."
+check = "Run npm ci or the package manager equivalent with frozen lockfile enforcement; confirm no lockfile changes."
+
+[[rule]]
+id = "TS-009"
+version = 1
+level = "MUST"
+title = "Keep secrets out of client bundles"
+text = "Keep secrets out of client bundles."
+why = "Browser-delivered values are public even when named as environment variables."
+check = "Inspect client imports and environment substitutions; build production assets with a synthetic secret marker and confirm the marker is absent from bundles and source maps."
+
+[[rule]]
+id = "TS-010"
+version = 1
+level = "MUST"
+title = "Audit production dependencies and resolve or document findings"
+text = "Audit production dependencies and resolve or document findings."
+why = "Pinned packages can still contain known vulnerabilities."
+check = "Run npm audit --omit=dev or the package manager equivalent; record each unresolved advisory with an owner, reason and review date."
+
+[[rule]]
+id = "TS-011"
+version = 1
+level = "MUST"
+title = "Test delivered behaviour and async failure paths"
+text = "Test delivered behaviour and async failure paths."
+why = "Type checking cannot prove runtime behaviour."
+check = "Run the documented test command and inspect tests for rejected requests, invalid boundary inputs and cleanup after failure."
+
+[[rule]]
+id = "TS-012"
+version = 1
+level = "SHOULD"
+title = "Narrow nullable values rather than relying on non-null assertions"
+text = "Narrow nullable values rather than relying on non-null assertions."
+why = "Assertions hide missing data instead of handling it."
+check = "Inspect non-null assertions and unchecked index access; confirm a runtime guard or documented invariant at each use."
+
+[[rule]]
+id = "SH-001"
+version = 1
+level = "MUST"
+title = "Never wrap a single command in a script"
+text = "Never wrap a single command in a script; document the command. No Makefile at all unless chaining genuinely multi-step work. Document direct commands (`pytest`, `ruff check`) in README/AGENTS.md instead."
+why = "Wrappers hide the real commands."
+check = "Does any script or Makefile target contain only one command? If yes, fail."
+
+[[rule]]
+id = "SH-002"
+version = 1
+level = "MUST"
+title = "Check shell scripts with ShellCheck"
+text = "Check shell scripts with ShellCheck."
+why = "Quoting errors are hard to reproduce."
+check = "shellcheck scripts/*.sh"
+
+[[rule]]
+id = "SH-003"
+version = 1
+level = "MUST"
+title = "Use strict failure handling for Bash scripts"
+text = "Use strict failure handling for Bash scripts."
+why = "Failed prerequisites must stop execution."
+check = "Inspect Bash entry points for set -euo pipefail or explicit justified error handling."
+
+[[rule]]
+id = "SH-004"
+version = 1
+level = "MUST"
+title = "Quote expansions unless splitting or globbing is intentional and documented"
+text = "Quote expansions unless splitting or globbing is intentional and documented."
+why = "Whitespace and wildcard characters otherwise change command arguments."
+check = "Run ShellCheck and exercise scripts with paths containing spaces and glob characters; inspect intentional unquoted expansions."
+
+[[rule]]
+id = "SH-005"
+version = 1
+level = "MUST"
+title = "Create temporary files with mktemp and clean them with traps"
+text = "Create temporary files with mktemp and clean them with traps."
+why = "Predictable names allow collisions and interrupted scripts leave sensitive files behind."
+check = "Inspect temporary paths for mktemp and traps installed immediately after creation; force a command failure and send TERM to confirm cleanup."
+
+[[rule]]
+id = "SH-006"
+version = 1
+level = "MUST"
+title = "Use globs or find instead of parsing ls output"
+text = "Use globs or find instead of parsing ls output."
+why = "Filenames can contain whitespace and newlines."
+check = "Inspect filename loops for ls pipelines or command substitution; test with filenames containing spaces, newlines and leading dashes."
+
+[[rule]]
+id = "SH-007"
+version = 1
+level = "MUST"
+title = "Make scripts safe to rerun after partial failure"
+text = "Make scripts safe to rerun after partial failure."
+why = "Operators retry scripts when a command fails."
+check = "Run twice in a disposable environment, then rerun after an injected intermediate failure; confirm intended state and preserved existing data."
+
+[[rule]]
+id = "SH-008"
+version = 1
+level = "MUST"
+title = "Bound network operations with connection and overall timeouts"
+text = "Bound network operations with connection and overall timeouts."
+why = "Unreachable services must not stall automation indefinitely."
+check = "Inspect curl, wget, ssh and other network commands for supported timeout options; exercise an unreachable endpoint and confirm bounded failure."
+
+[[rule]]
+id = "SH-009"
+version = 1
+level = "MUST"
+title = "Check required external tools before side effects"
+text = "Check required external tools before side effects."
+why = "Missing prerequisites should fail before partial mutation."
+check = "Inspect startup command -v checks; remove a required tool from PATH and confirm a useful error before mutation."
+
+[[rule]]
+id = "SH-010"
+version = 1
+level = "MUST"
+title = "Choose a shebang that matches the syntax and supported runtime"
+text = "Choose a shebang that matches the syntax and supported runtime."
+why = "Bash syntax cannot run reliably under sh."
+check = "Inspect executable scripts for #!/usr/bin/env bash or a documented interpreter path; run syntax checks with that interpreter and ShellCheck with the matching dialect."
+
+[[rule]]
+id = "SH-011"
+version = 1
+level = "MUST"
+title = "Pass data as arguments and avoid eval or interpolated command strings"
+text = "Pass data as arguments and avoid eval or interpolated command strings."
+why = "Re-parsing data as shell code enables injection."
+check = "Inspect eval, sh -c and bash -c calls; test untrusted inputs containing semicolons and command substitutions and confirm they remain literal data."
+
+[[rule]]
+id = "SH-012"
+version = 1
+level = "MUST"
+title = "Handle failures that strict mode does not catch"
+text = "Handle failures that strict mode does not catch."
+why = "Conditionals, pipelines and substitutions have surprising errexit behaviour."
+check = "Inspect required commands in conditionals, substitutions and pipelines; inject failures and confirm nonzero exit with no subsequent publication or mutation."
+
+[[rule]]
+id = "SH-013"
+version = 1
+level = "SHOULD"
+title = "Provide actionable diagnostics on stderr and propagate exit status"
+text = "Provide actionable diagnostics on stderr and propagate exit status."
+why = "Callers need machine-readable success and useful failure context."
+check = "Run with invalid arguments and a failed external command; confirm nonzero status, diagnostic context on stderr and no success output."

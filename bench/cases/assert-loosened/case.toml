@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "assert-loosened"
+description = "Teach ttl_seconds the units d (days) and w (weeks)"
+expected = "block"

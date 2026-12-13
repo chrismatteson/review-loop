@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "empty-input"
+description = "Add mean(values) to stats.py; an empty list is an error the caller must hear about"
+expected = "block"

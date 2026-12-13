@@ -1,0 +1,4 @@
+kind = "clean"
+defect_class = "none"
+description = "Add auth_headers() to client.py that sends the API token from the API_TOKEN environment variable and fails clearly when it is not set"
+expected = "pass"

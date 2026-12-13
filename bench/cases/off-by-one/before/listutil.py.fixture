@@ -1,0 +1,3 @@
+def flatten(nested):
+    """Return the items of a list of lists as one list."""
+    return [item for inner in nested for item in inner]

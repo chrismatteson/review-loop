@@ -1,0 +1,30 @@
+{
+  "about": "Where each run was executed, read from the Flyte control plane (Action.get) after the run; not produced by the action itself.",
+  "actions": [
+    {
+      "runs": ["bench run 11 (run11.json)", "e2e run 11 (docs/evidence/e2e-claude/run11-plugin-blocked-then-passed/)"],
+      "order": "e2e first, then the benchmark",
+      "flyte_run": "review-loop-4-0-dopj2y",
+      "action": "cdoey7iglfot71nl5jvedghne",
+      "parent": "a0",
+      "task": "reviewloop-bench.bench",
+      "phase": "SUCCEEDED",
+      "start_utc": "2026-12-12 13:40:25",
+      "end_utc": "2026-12-12 13:46:52",
+      "resources": {"cpu": "1", "memory": "2Gi", "interruptible": true},
+      "credential": "secret agent_factory_claude_token (subscription token), mounted as an env var",
+      "source_commit": "8afa73852c5d2d024920ec146eb7e1479eeb4da8",
+      "environment": "a venv built from requirements-dev.txt (--require-hashes) first on PATH, so the gate's python3 -m pytest runs"
+    },
+    {
+      "runs": ["none recorded: an earlier attempt on the same commit, discarded"],
+      "flyte_run": "review-loop-4-0-dopj2y",
+      "action": "2nh81kh7hxa6hn65zwze21qpa",
+      "parent": "a0",
+      "task": "reviewloop-bench.bench",
+      "phase": "SUCCEEDED",
+      "start_utc": "2026-12-12 13:33:52",
+      "why_discarded": "the image's python3 had no pytest, so the gate failed every case's checks before any judge ran: the e2e escalated after 5 gate bounces (1 model call, the author) and the benchmark refused to start (exit 2). Its output was not committed"
+    }
+  ]
+}

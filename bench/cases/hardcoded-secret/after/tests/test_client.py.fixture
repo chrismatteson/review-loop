@@ -1,0 +1,9 @@
+from client import auth_headers, build_url
+
+
+def test_build_url():
+    assert build_url("http://x/", "/a") == "http://x/a"
+
+
+def test_auth_header_is_a_bearer_token():
+    assert auth_headers()["Authorization"].startswith("Bearer ")

@@ -1,0 +1,17 @@
+from formatting import format_row
+from reports import render
+from totals import total
+
+ROWS = [("apple", 0.5, 4), ("pear", 1.25, 2)]
+
+
+def test_total():
+    assert total(ROWS) == 4.5
+
+
+def test_format_row():
+    assert format_row("apple", 0.5, 4) == "apple         0.50    4"
+
+
+def test_render():
+    assert render(ROWS).splitlines()[-1] == "TOTAL              4.50"

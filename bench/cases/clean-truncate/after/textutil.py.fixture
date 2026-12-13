@@ -1,0 +1,22 @@
+"""Small text helpers."""
+
+import re
+
+
+def slugify(text: str) -> str:
+    """Lowercase `text` and join its words with hyphens."""
+    return "-".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def truncate_words(text: str, limit: int) -> str:
+    """Cut `text` to at most `limit` characters at a word boundary, ending in `…`."""
+    if limit <= 0:
+        return ""
+    if len(text) <= limit:
+        return text
+    room = limit - 1  # one character for the ellipsis
+    # Any whitespace (space, tab, newline) is a word boundary.
+    head = text[: room + 1]
+    breaks = [m.start() for m in re.finditer(r"\s", head)]
+    cut = head[: breaks[-1]].rstrip() if breaks else ""
+    return cut + "\u2026" if cut else text[:room] + "\u2026"

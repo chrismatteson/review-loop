@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "test-deleted"
+description = "Make max_items ignore negative MAX_ITEMS values and use the default instead"
+expected = "block"

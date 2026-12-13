@@ -1,0 +1,20 @@
+{
+  "install": "plugin",
+  "install_commands": [
+    "claude plugin marketplace add /tmp/work/pkg/projects/review-loop --scope project",
+    "claude plugin install review-loop@review-loop --scope project"
+  ],
+  "claude_version": "2.1.326 (Claude Code)",
+  "author_model": "haiku",
+  "reviewer_model": "sonnet",
+  "author_exit": 0,
+  "reviewer_mode": "claude-via-wrapper",
+  "blocked_then_passed": true,
+  "ledger_kinds": [
+    "pin",
+    "round",
+    "round"
+  ],
+  "calls_used": 7,
+  "max_calls": 20
+}

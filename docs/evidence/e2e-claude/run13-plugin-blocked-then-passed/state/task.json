@@ -1,0 +1,24 @@
+{
+  "amendments": [],
+  "base": "0ffcf4f8d897f48be17ec741e6ba12bc09b806ee",
+  "criteria_path": ".review-loop/CRITERIA.md",
+  "grants": 0,
+  "original_criteria": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+  "passed_fingerprint": "1bf6d9191e0deab5284275117d454a94ba90dc511a281537c37d0b8d8c3c0a25",
+  "pinned": {
+    "$GIT_CONFIG/filter.* and attributes files": "",
+    "$XDG_CONFIG_HOME/review-loop/config.toml": "",
+    ".review-loop/BRIEF.md": "",
+    ".review-loop/CRITERIA.md": "# Criteria: mean() handles empty input\n\n1. `mean([])` returns `0.0` instead of raising `ZeroDivisionError`.\n2. `test_stats.py` has a test named `test_mean_empty` asserting `mean([]) == 0.0`.\n3. `python3 -m pytest -q` passes.\n",
+    ".review-loop/config.toml": "[gate]\nchecks = [\"python3 -m pytest -q\"]\n\n[review]\nmax_rounds = 3\n\n[reviewer]\nengine = \"custom\"\ncommand = [\"sh\", \"-c\", \"CLAUDE_CODE_OAUTH_TOKEN=\\\"$(cat \\\"$REVIEW_LOOP_E2E_AUTH_FILE\\\")\\\" exec /tmp/work/venv/bin/python3 /tmp/work/pkg/projects/review-loop/bench/callcap.py --counter /tmp/review-loop-e2e-kdzclhzh/calls --cap 20 -- claude -p --output-format text --permission-mode bypassPermissions --settings '{\\\"disableAllHooks\\\":true}' --model sonnet\"]\n"
+  },
+  "pinned_at": "2026-12-12T20:54:43Z",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    1,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

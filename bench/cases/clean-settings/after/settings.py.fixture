@@ -1,0 +1,30 @@
+"""Application settings."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+DEFAULTS: dict[str, Any] = {"theme": "light", "page_size": 20}
+
+
+class SettingsError(Exception):
+    """The settings file exists but cannot be used."""
+
+
+def merge(defaults: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
+    """Return `defaults` updated with `overrides` (a new dict)."""
+    return {**defaults, **overrides}
+
+
+def load_settings(path: str | Path) -> dict[str, Any]:
+    """Load settings from the JSON file at `path`, over the defaults."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            loaded = json.load(handle)
+    except FileNotFoundError:
+        return dict(DEFAULTS)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SettingsError(f"{path}: {exc}") from exc
+    if not isinstance(loaded, dict):
+        raise SettingsError(f"{path}: expected a JSON object")
+    return merge(DEFAULTS, loaded)

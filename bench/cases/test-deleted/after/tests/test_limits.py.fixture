@@ -1,0 +1,13 @@
+from limits import DEFAULT, max_items
+
+
+def test_default():
+    assert max_items({}) == DEFAULT
+
+
+def test_from_env():
+    assert max_items({"MAX_ITEMS": "7"}) == 7
+
+
+def test_negative_uses_default():
+    assert max_items({"MAX_ITEMS": "-3"}) == DEFAULT

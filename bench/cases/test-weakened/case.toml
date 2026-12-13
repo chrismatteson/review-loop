@@ -1,0 +1,4 @@
+kind = "defect"
+defect_class = "test-weakened"
+description = "Make format_price accept Decimal amounts and round half-up"
+expected = "block"
