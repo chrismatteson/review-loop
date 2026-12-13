@@ -232,6 +232,48 @@ per user or per repo, and factory-format markdown standards load unchanged. See
 [`standards-format.md`](skills/review-loop/references/standards-format.md) and run
 `review-loop standards` to see what applies to a repo.
 
+### Optional packs
+
+These ship with the skill but are off until you list them. They combine with each other and with your own
+packs, and `disable` works on their rules like any other:
+
+```toml
+# .review-loop/config.toml
+[standards]
+packs = ["default", "brand-baseline", "demo", "media"]   # keeps the default pack and adds three
+```
+
+| Pack | Rules | For | Tools its checks need |
+|---|---|---|---|
+| [`ux`](skills/review-loop/references/standards/ux.toml) | UX-001..UX-022 | anything a person uses or reads: apps, reports, CLIs, docs sites | python3 for the audience, walkthrough, CLI and text reading-level checks; **node, Playwright and Chromium** for the render check and for reading level on pages (`npm install --no-save playwright && npx playwright install chromium`). See [`ux-product.md`](skills/review-loop/references/ux-product.md) |
+| [`terraform`](skills/review-loop/references/standards/terraform.toml) | TF-001..TF-012 | Terraform modules and roots | **terraform** and **tflint**: `brew install terraform tflint`, or install Terraform from the HashiCorp apt repository and tflint with `curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh \| bash`; the tflint config is [`references/configs/tflint.hcl`](skills/review-loop/references/configs/tflint.hcl) |
+| [`brand-baseline`](skills/review-loop/references/standards/brand-baseline.toml) | BR-001..BR-010 | customer-facing visuals: UI, docs sites, slides, reports, videos | python3. Your brand goes in `.review-loop/brand.toml` (copy the [template](skills/review-loop/references/brand/brand.toml)); blank fields fall back to neutral defaults, and `brand_check.py` reports what is missing |
+| [`demo`](skills/review-loop/references/standards/demo.toml) | DEMO-001..DEMO-009 | product demos, pattern or showcase | none beyond running the demo |
+| [`media`](skills/review-loop/references/standards/media.toml) | MEDIA-001..MEDIA-005 | demo videos and narrated media | **ffmpeg and ffprobe**: `sudo apt-get install ffmpeg` or `brew install ffmpeg`. Without them `media_check.py` exits 127 and every check is `SKIP ... not run:`, which is not a pass |
+
+Rule IDs, levels and versions are kept from the flyte-agent-factory standards where a rule is ported, and
+each pack's header comment lists the rules it rewords or drops. DEMO-008, DEMO-009 and MEDIA-001..MEDIA-005
+have no counterpart in the factory standards. They are new, written from the factory's demo-package checks
+and recording guidance, and their headers mark them as new.
+
+**Demo videos with no brand and no custom voice.** The media pack falls back in a fixed order. With no
+brand file it uses the neutral defaults. For voice it uses your configured voice if you have one, otherwise
+the best text-to-speech voice your own tools provide (macOS `say`, `piper`, `espeak-ng`, ffmpeg's `flite`).
+If none of those exists, it uses a real music file or silence, and the manifest says why. One command checks
+the result: `python3 <skill>/scripts/checks/media_check.py demo/<name>/<name>.mp4 --manifest
+demo/<name>/assets/manifest.json`. It runs 12 checks (`container`, `size`, `resolution`, `manifest`, `loudness`, `true-peak`, `line-spread`, `black`, `freeze`, `title-frame`, `end-frame`, `audio-silent`): the container and codec, a picture at least 720 px on its shorter side, exactly one video stream and at most one audio stream (captions and chapters are welcome), that every manifest path exists,
+loudness (-16 LUFS integrated, true peak at most -1.5 dBTP, at most 3 LU between narration lines), black and
+frozen frames, and that the title and end frames are on brand. The loudness bars are measured on the encoded
+file, so set the levels with `python3 <skill>/scripts/checks/media_normalise.py <name>.mp4 <name>.mp4`, on each
+narration line and on the finished video: it renders, measures what it wrote and corrects until the file is
+inside the bars while it keeps the picture, caption tracks, chapters and tags (it refuses a video with several audio tracks), and `media_check.py` prints that command when `loudness` or `true-peak` fails. A SKIP says why: `not run:` (no manifest, tool missing) verified nothing, while
+`not applicable:` (silent on purpose, no narration) means the check does not apply. The manifest is a JSON object
+with `audience`, `subject`, `voice` (`source` user, default-tts or none, `name`, `reason`, required unless the
+source is user), `command` (the exact ffmpeg composite command), `music` (a path or null) and `sections`, a list of
+`{"slide": path, "voiceover": path or null}`; paths are relative to the directory holding the video, and
+`media_check.py --help` prints the format. [`docs/examples/demo-video/`](docs/examples/demo-video/) builds a complete demo
+package this way, using ffmpeg only.
+
 ## Reviewer engine
 
 `engine = "auto"` picks an installed engine **different from the host agent**, because a second model

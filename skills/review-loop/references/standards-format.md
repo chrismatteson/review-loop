@@ -40,6 +40,10 @@ A pack is a TOML file with `[[rule]]` entries. `packs` in config lists built-in 
 `references/standards/<name>.toml`, so `"default"` is `standards/default.toml`) or paths relative
 to the config file.
 
+Built-in packs: `default` (on unless `extend = false`), and the optional `ux`, `terraform`,
+`brand-baseline`, `demo` and `media`, which are off until listed, e.g.
+`packs = ["default", "demo", "media"]`. The README lists what each covers and which tools its checks need.
+
 ## Merging
 
 Order: built-in defaults (`packs = ["default"]`), then user config, then repo config. Each layer

@@ -1,0 +1,41 @@
+{
+  "install": "plugin",
+  "install_commands": [
+    "claude plugin marketplace add /home/flyte/rl --scope project",
+    "claude plugin install review-loop@review-loop --scope project"
+  ],
+  "claude_version": "2.1.326 (Claude Code)",
+  "author_model": "sonnet",
+  "reviewer_model": "sonnet",
+  "author_exit": 0,
+  "reviewer_mode": "claude-via-wrapper",
+  "packs": [
+    "default",
+    "brand-baseline",
+    "demo",
+    "media"
+  ],
+  "rounds": 2,
+  "verdicts": [
+    "block",
+    "pass"
+  ],
+  "ledger_kinds": [
+    "pin",
+    "round",
+    "round"
+  ],
+  "final_round_passed": true,
+  "calls_used": 7,
+  "max_calls": null,
+  "media_check_exit": 0,
+  "brand_check_exit": 0,
+  "video_duration_s": 47.68,
+  "video_bytes": 1242471,
+  "video_copied": true,
+  "frames": [
+    "frame-title.png",
+    "frame-middle.png",
+    "frame-end.png"
+  ]
+}

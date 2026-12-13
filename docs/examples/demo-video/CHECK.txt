@@ -1,0 +1,12 @@
+PASS container MP4 h264/yuv420p/aac, faststart
+PASS size 941 KB, 40.0 s
+PASS resolution 1920x1080
+SKIP manifest not run: no manifest
+PASS loudness -16.3 LUFS
+PASS true-peak -2.8 dBTP, no clipping
+SKIP line-spread not run: no manifest
+PASS black no black interval of 1 s or more
+PASS freeze no frozen picture longer than 20 s
+PASS title-frame dominant colour #1A2022 matches background #1E2124
+PASS end-frame dominant colour #1A2022 matches background #1E2124
+PASS audio-silent audio is audible

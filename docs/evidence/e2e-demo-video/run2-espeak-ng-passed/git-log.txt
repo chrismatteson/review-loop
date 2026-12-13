@@ -1,0 +1,59 @@
+d575acb demo: format demo code with ruff
+
+ demo/schema-guard/schemacheck.py | 8 ++++++--
+ demo/schema-guard/test_demo.py   | 7 ++++++-
+ 2 files changed, 12 insertions(+), 3 deletions(-)
+8132955 demo: schema-guard showcase video for CSV schema checks
+
+ demo/schema-guard/README.md                   |  28 +++++++++++++++++++
+ demo/schema-guard/assets/audio/line1.wav      | Bin 0 -> 781970 bytes
+ demo/schema-guard/assets/audio/line2.wav      | Bin 0 -> 976866 bytes
+ demo/schema-guard/assets/audio/line3.wav      | Bin 0 -> 767690 bytes
+ demo/schema-guard/assets/audio/line4.wav      | Bin 0 -> 1078618 bytes
+ demo/schema-guard/assets/audio/line5.wav      | Bin 0 -> 613868 bytes
+ demo/schema-guard/assets/manifest.json        |  38 ++++++++++++++++++++++++++
+ demo/schema-guard/assets/slides/s1.png        | Bin 0 -> 42246 bytes
+ demo/schema-guard/assets/slides/s2.png        | Bin 0 -> 53326 bytes
+ demo/schema-guard/assets/slides/s3.png        | Bin 0 -> 36207 bytes
+ demo/schema-guard/assets/slides/s4.png        | Bin 0 -> 40457 bytes
+ demo/schema-guard/assets/slides/s5.png        | Bin 0 -> 36790 bytes
+ demo/schema-guard/assets/text/narration.txt   |   5 ++++
+ demo/schema-guard/assets/text/run_ok.txt      |   1 +
+ demo/schema-guard/assets/text/run_renamed.txt |   1 +
+ demo/schema-guard/assets/text/s1_cap.txt      |   1 +
+ demo/schema-guard/assets/text/s1_title.txt    |   2 ++
+ demo/schema-guard/assets/text/s2_cmd.txt      |   1 +
+ demo/schema-guard/assets/text/s2_diff.txt     |   2 ++
+ demo/schema-guard/assets/text/s2_exit.txt     |   1 +
+ demo/schema-guard/assets/text/s2_head.txt     |   1 +
+ demo/schema-guard/assets/text/s3_cmd.txt      |   1 +
+ demo/schema-guard/assets/text/s3_exit.txt     |   1 +
+ demo/schema-guard/assets/text/s3_head.txt     |   1 +
+ demo/schema-guard/assets/text/s4_cap.txt      |   1 +
+ demo/schema-guard/assets/text/s4_head.txt     |   1 +
+ demo/schema-guard/assets/text/s4_json.txt     |  10 +++++++
+ demo/schema-guard/assets/text/s5_cap.txt      |   1 +
+ demo/schema-guard/assets/text/s5_cmd.txt      |   1 +
+ demo/schema-guard/assets/text/s5_title.txt    |   1 +
+ demo/schema-guard/data/orders.contract.json   |  10 +++++++
+ demo/schema-guard/data/orders.csv             |   5 ++++
+ demo/schema-guard/data/orders_renamed.csv     |   5 ++++
+ demo/schema-guard/schema-guard.mp4            | Bin 0 -> 1242471 bytes
+ demo/schema-guard/schemacheck.py              |  38 ++++++++++++++++++++++++++
+ demo/schema-guard/test_demo.py                |  33 ++++++++++++++++++++++
+ 36 files changed, 190 insertions(+)
+0b11816 pin criteria
+
+ .review-loop/CRITERIA.md | 12 ++++++++++++
+ .review-loop/config.toml | 12 ++++++++++++
+ 2 files changed, 24 insertions(+)
+62de2ab schemacheck: compare a CSV header with a contract
+
+ .gitignore                |  3 +++
+ README.md                 |  8 ++++++++
+ data/orders.contract.json | 10 ++++++++++
+ data/orders.csv           |  5 +++++
+ data/orders_renamed.csv   |  5 +++++
+ schemacheck.py            | 38 ++++++++++++++++++++++++++++++++++++++
+ test_schemacheck.py       | 20 ++++++++++++++++++++
+ 7 files changed, 89 insertions(+)

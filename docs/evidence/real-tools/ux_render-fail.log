@@ -1,0 +1,10 @@
+FAIL  index.html@320x640: 1 findings (contrast 1)
+  [contrast] html > body > main > p: 1.92:1 < 4.5:1 (#bbbbbb on #ffffff, 16px) "All systems are working."
+FAIL  index.html@1280x800: 1 findings (contrast 1)
+  [contrast] html > body > main > p: 1.92:1 < 4.5:1 (#bbbbbb on #ffffff, 16px) "All systems are working."
+Not measured on any page: closed shadow roots and cross-origin frames (their content cannot be reached from the page); text drawn inside images, canvas or video; console errors later than about 1s after the network goes quiet
+Reflow (no horizontal scrolling) was checked at 320px wide
+Keyboard reach and visible focus were checked at the largest viewport only (1280x800)
+Evidence: 2 screenshots and report.json in ux-evidence/
+FAIL: 2 findings
+exit 1

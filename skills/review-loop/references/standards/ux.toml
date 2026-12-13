@@ -1,0 +1,231 @@
+# review-loop optional UX standards pack. Enable it with `packs = ["default", "ux"]` under [standards] in
+# .review-loop/config.toml; it is not part of the default set.
+# Derived from the flyte-agent-factory workspace standards (Apache-2.0, Union.ai); see NOTICE.
+# Rule IDs, levels and versions are kept unchanged. All 22 UX rules are kept; none were dropped.
+# Applies to anything a person uses or reads (apps, reports, dashboards, CLIs, docs sites). A project with no
+# human-facing surface has nothing to judge: the scripts report NOT APPLICABLE.
+# Reworded: UX-001, UX-003, UX-004, UX-005, UX-009, UX-014, UX-017, UX-021, UX-022, to remove source-specific mechanics
+# (the original `Sources:` and `Enforced:` lines are not valid
+# keys and are dropped; the script a rule relied on is named in its check instead):
+#   UX-001: the product file is `.review-loop/product.toml` or `product.toml` (see references/ux-product.md);
+#           the workspace-brand sentence is dropped and "not applicable without a surface" is folded in
+#   UX-003, UX-004, UX-005, UX-014, UX-021, UX-022: `product.toml` at the project root is now "the product file";
+#           the checks name the script by its path
+#   UX-009: "stated in DESIGN.md" is now "stated in the project's design notes"
+#   UX-017: the check names Lighthouse and the three metrics
+# New: none
+# Dropped: none
+# Checks. `<skill>` is the installed review-loop skill directory (the one holding SKILL.md). The scripts are
+# stdlib-only Python run with plain python3 from the project root; each takes --product PATH and
+# --evidence-dir DIR, and exits 0 for pass or NOT APPLICABLE, 1 for fail and 127 when a required tool is missing
+# (never a pass):
+#   UX-001 python3 <skill>/scripts/checks/ux_audience.py        no extra tools
+#   UX-003 python3 <skill>/scripts/checks/ux_walkthrough.py     no extra tools
+#   UX-005 python3 <skill>/scripts/checks/ux_reading_level.py   no extra tools for text files; pages need node,
+#                                                               Playwright and Chromium
+#   UX-014 python3 <skill>/scripts/checks/ux_cli.py             no extra tools; runs the declared command
+#   UX-004, UX-021 python3 <skill>/scripts/checks/ux_render.py  needs node, Playwright and Chromium:
+#       npm install --no-save playwright && npx playwright install chromium
+# The other rules are judged from the screenshots and walkthrough those scripts write; UX-017 needs a lab
+# tool such as Lighthouse (node and Chrome).
+
+pack = "ux"
+version = "2026.12"
+
+[[rule]]
+id = "UX-001"
+version = 1
+level = "MUST"
+title = "Name the users in a product file: who they are, age band, expertise, reading grade and main task"
+text = "Name the users in a product file, `.review-loop/product.toml` (or the product file at the project root): who they are (`users`), `age_band`, `expertise` (novice, intermediate or expert), the highest school grade of text they can read comfortably (`reading_grade`), and the one task a first-time user must finish (`main_task`). An `age_band` that is not a range, `65+` or `adult` also needs `under_13 = true` or `false`, saying whether children under 13 use it (see UX-021). A project with a UI also lists the pages to render (`[surfaces] pages`); a report or other text product lists the files a person reads (`[surfaces] text`), and a command-line tool the command a person runs (`[surfaces] cli`). UI files or a command-line entry point in the packaging make a project human-facing, so it needs the file; a project with no human-facing surface is not applicable to this pack's UX rules."
+why = "Every other rule is relative to its users; a product designed for \"everyone\" is judged against its builders, who already know how it works."
+check = "Run `python3 <skill>/scripts/checks/ux_audience.py` from the project root: the file parses and every field is present and valid."
+
+[[rule]]
+id = "UX-002"
+version = 1
+level = "MUST"
+title = "A first-time user can tell from the first screen what the product is for and what to do first"
+text = "A first-time user from the audience can tell, from the first screen alone, what the product is for and what to do first to start the main task, without reading separate documentation."
+why = "People start using a product before they read about it, and leave when its purpose is unclear."
+check = "From the first screenshot at the smallest viewport, state in one sentence what the product is for and which control starts the main task. If a reviewer cannot, or needs text outside the product, it fails; cite the screenshot."
+
+[[rule]]
+id = "UX-003"
+version = 1
+level = "MUST"
+title = "Commit a walkthrough of the main task, with a screenshot or transcript per step"
+text = "Commit a walkthrough of the main task, `ux-evidence/WALKTHROUGH.md`: each step a first-time user takes, as that user, with a screenshot per step at the smallest and largest viewport, or for a CLI or text product the command and output or passage the user sees, the result they see, and every point where they could get stuck. It ends with the completion state and one failure path."
+why = "A task that was never walked end to end is only assumed to work; screenshots let a reviewer without a browser see what the user sees."
+check = "Run `python3 <skill>/scripts/checks/ux_walkthrough.py` from the project root: the file exists, names the main task from the product file, and every image it links is a PNG that decodes; with pages, it links screenshots at the smallest and largest viewport, each as wide as its viewport and at least as tall, and without, it shows a terminal transcript (a fenced block with output in it), a quoted passage or a screenshot. The reviewer then judges whether the steps reach the task's end and are honest about the stuck points. Judged by the reviewer: whether the walkthrough completes the main task as a member of the audience would attempt it, and whether its screenshots match its words."
+
+[[rule]]
+id = "UX-004"
+version = 1
+level = "MUST"
+title = "Every declared page renders cleanly and accessibly at 320, 390 and 1280 CSS px wide"
+text = "Every declared page renders cleanly and accessibly at 320, 390 and 1280 CSS px wide (or the declared viewports): no console errors or failed requests; no horizontal scrolling at the smallest viewport (320 px by default); text contrast at least 4.5:1 (3:1 for large text); every image has an `alt` (empty only when decorative); every control has an accessible name; the page has a title and a language; every target is at least 24 by 24 px or spaced as WCAG 2.5.8 allows; every control can be reached by Tab and shows a visible focus indicator."
+why = "These are the failures users hit first and code can find without anyone's opinion; the screenshots it writes are the evidence for the rules a reviewer judges."
+check = "Run `python3 <skill>/scripts/checks/ux_render.py` from the project root; it writes `ux-evidence/<page>@<width>x<height>.png` and `report.json`, and lists each finding with its selector, page and viewport. It checks reflow at the smallest declared width (and at 320 px when declared) and says which, and it presses Tab for the keyboard checks at the largest viewport only. A project with no pages to render is not applicable here. Needs node, Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`); exit 127 means they are missing, which is not a pass. Judged by the reviewer: whether the focus order follows the visual order, and whether anything the script lists as not measured (such as text over images or gradients, positioned generated text, closed shadow roots or cross-origin frames) is readable and usable in the screenshots."
+
+[[rule]]
+id = "UX-005"
+version = 1
+level = "MUST"
+title = "Text the audience must read is at or below their declared reading grade"
+text = "Text the audience must read is at or below their declared reading grade: short sentences, common words, the main message first."
+why = "Text above a reader's level is skipped or misread, and for young readers it blocks the task entirely."
+check = "Run `python3 <skill>/scripts/checks/ux_reading_level.py` from the project root: the Flesch-Kincaid grade of the rendered pages and declared text files is at most `reading_grade` plus one, and it lists the hardest passages. Under 100 words in all, counting every page and text file together, the grade is too noisy to measure: the script reports not applicable and the reviewer reads the text. Rendered pages need node, Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`); exit 127 means they are missing, which is not a pass. Judged by the reviewer: a formula measures sentence and word length, not meaning; the reviewer also checks the hardest passages for jargon the audience would not know."
+
+[[rule]]
+id = "UX-006"
+version = 1
+level = "MUST"
+title = "Every action that can fail says what went wrong and how to fix it, next to where it happened"
+text = "Every action that can fail says, in the audience's words, what went wrong and how to fix it, next to where it happened; it keeps what the user entered and never shows a stack trace, raw error code or blank screen."
+why = "Errors are where users give up; a message they cannot act on ends the task."
+check = "For each input and each network or file action, cite a screenshot of its error state (the walkthrough's failure path counts for one). An action with a failure the product does not show is a finding."
+
+[[rule]]
+id = "UX-007"
+version = 1
+level = "MUST"
+title = "Every view that can be empty says why and what the user can do next"
+text = "Every view that can be empty (no data yet, no results, nothing selected, first run) says why it is empty and what the user can do next, with the control to do it when there is one."
+why = "A blank area reads as broken, and first use is almost always empty."
+check = "List every list, table, chart and search in the change; for each, cite a screenshot of its empty state. A bare \"No data\", or an empty area, is a finding."
+
+[[rule]]
+id = "UX-008"
+version = 1
+level = "MUST"
+title = "Give feedback for every action: 0.1 s response, busy indicator over 1 s, progress over 10 s"
+text = "Give feedback for every action: a visible response within 0.1 s, a busy indicator for anything over 1 s, and progress with a way to cancel for anything that can take over 10 s."
+why = "Without a response people repeat the action or assume it failed; the thresholds are where attention and the sense of direct control break."
+check = "For each action in the walkthrough that waits on work, cite its busy or progress state; a wait with no indication is a finding."
+
+[[rule]]
+id = "UX-009"
+version = 1
+level = "MUST"
+title = "Follow the conventions the audience already knows from the platform and similar products"
+text = "Follow the conventions the audience already knows from the platform and from products like this one: standard controls, familiar words and icons, expected placement. Any deviation is stated in the project's design notes (DESIGN.md, the README or the pull request) with its reason."
+why = "Users spend most of their time in other products, and bring those expectations with them."
+check = "List each non-standard control, gesture, label or placement in the screenshots; one without a stated reason in the design notes is a finding."
+
+[[rule]]
+id = "UX-010"
+version = 1
+level = "MUST"
+title = "Each view has one most important action, and it is the most prominent thing on it"
+text = "Each view has one most important action, and it is the most prominent thing on it; choices are few, with a sensible default or a recommendation wherever more than a handful appear."
+why = "Every extra option adds decision time, and when everything is emphasised nothing is."
+check = "For each screenshot, name the primary action; two equally prominent primary actions, or a long set of choices with no default or recommendation, is a finding."
+
+[[rule]]
+id = "UX-011"
+version = 1
+level = "MUST"
+title = "Never make users carry information from one step to the next in their heads"
+text = "Never make users carry information from one step to the next in their heads: show it where it is needed, offer a copy control for codes and identifiers, and group long numbers and keys."
+why = "Short-term memory holds only a few items, and anything held there is lost on interruption."
+check = "Walk the main task and list every value a user must remember or retype between steps; each is a finding."
+
+[[rule]]
+id = "UX-012"
+version = 1
+level = "MUST"
+title = "A task of three or more steps shows where the user is, allows going back, and keeps partial work"
+text = "A task of three or more steps shows where the user is (step n of N or a progress indicator), lets them go back without losing work, and keeps partial work when interrupted."
+why = "People persist when they can see the end, and abandon tasks that punish a pause."
+check = "In the walkthrough, cite the progress indicator; go back one step and leave mid-task, then report what survived."
+
+[[rule]]
+id = "UX-013"
+version = 1
+level = "MUST"
+title = "A report or dashboard opens with what it is, the main finding and the next action; charts are labelled"
+text = "A report, dashboard or other output meant to be read opens with what it is, who it is for, the answer or main finding, and what to do about it, before any detail; every chart labels its axes, units and source, and a bar or area chart starts at zero."
+why = "Readers decide in the first screen whether to keep reading, and a chart without labels or with a truncated baseline misleads."
+check = "Read only the first screen: state what it is, its finding and the next action. Then inspect every chart for labels, units, source and baseline."
+
+[[rule]]
+id = "UX-014"
+version = 1
+level = "MUST"
+title = "A command-line tool prints usage for --help, rejects bad input with a message, and writes plain output to pipes"
+text = "A command-line tool prints usage for `--help` and exits 0; given input it cannot accept, it exits non-zero and writes a message to stderr that names the rejected input or points to `--help`; and when its output is not a terminal it writes no colour or progress animation."
+why = "A CLI's users are people at a terminal and the scripts they write; both rely on the exit code and on help being there when asked, and escape codes and spinners corrupt what a script captures."
+check = "Run `python3 <skill>/scripts/checks/ux_cli.py` from the project root: for each declared command it runs three invocations with the output piped. `--help` exits 0 and identifies itself as usage (the word \"usage\" or an option list); the declared invalid invocation (`[surfaces] cli_invalid`) exits non-zero with a stderr message that names an argument from `cli_invalid` or points to `--help`; the declared main invocation (`[surfaces] cli_main`, one representative successful run, `[]` for the bare command) exits 0. Stdout and stderr of all three are scanned as bytes: any ESC byte, or a carriage return not followed by a newline, fails. The environment is cleared of `NO_COLOR`, `FORCE_COLOR`, `CLICOLOR` and `CLICOLOR_FORCE` and sets `TERM=xterm-256color`, so only the pipe can keep the output plain. Whether the help is enough to use the tool is still judged."
+
+[[rule]]
+id = "UX-015"
+version = 1
+level = "MUST"
+title = "Fit the product to the declared age band and expertise"
+text = "Fit the product to the declared age band and expertise. For children under 13: core navigation does not depend on reading, there are no adverts, dark patterns or collection of personal data, and every screen has a way back. For older adults: no time limits without a way to extend them. For experts: shortcuts for repeated actions and no forced tutorials. The sizes of targets and body text for these ages are measured by UX-021."
+why = "Motor control, reading and tolerance for friction differ sharply by age and experience; a design for one group can exclude another."
+check = "Compare the screenshots with the declared band and expertise, line by line above; cite each mismatch."
+
+[[rule]]
+id = "UX-016"
+version = 1
+level = "MUST"
+title = "Write in plain language for the audience"
+text = "Write in plain language for the audience: the words they use, active voice, one idea per sentence, and no unexplained jargon, acronyms or internal names."
+why = "Users read in fragments; anything they must decode slows them or sends them away."
+check = "Quote each term the audience would not know and each sentence that needs rereading; each is a finding."
+
+[[rule]]
+id = "UX-017"
+version = 1
+level = "SHOULD"
+title = "Meet Google's \"good\" Core Web Vitals on a mid-range phone profile"
+text = "Meet Google's \"good\" Core Web Vitals on a mid-range phone profile: largest contentful paint within 2.5 s, interaction to next paint within 200 ms, layout shift under 0.1."
+why = "Slow and jumping pages lose users before they start the task."
+check = "Run a lab measurement (for example Lighthouse with mobile emulation; needs Chrome and node) on the main page and record largest contentful paint, interaction to next paint and layout shift."
+
+[[rule]]
+id = "UX-018"
+version = 1
+level = "SHOULD"
+title = "Group by meaning: related things close together, unrelated things apart"
+text = "Group by meaning: related things sit close together or share a container, unrelated things are visibly apart, and items that look alike behave alike."
+why = "People read layout before words; spacing and styling that contradict meaning cause misreads."
+check = "In the screenshots, point to any label nearer a neighbouring control than its own, any container holding unrelated items, and any non-interactive text styled as a link."
+
+[[rule]]
+id = "UX-019"
+version = 1
+level = "SHOULD"
+title = "End every task on a clear completion state"
+text = "End every task on a clear completion state: what happened, where the result is, and what to do next."
+why = "The end of an experience weighs most in how people remember it."
+check = "Cite the completion screenshot from the walkthrough."
+
+[[rule]]
+id = "UX-020"
+version = 1
+level = "SHOULD"
+title = "Keep the visual design tidy and consistent, but do not take attractive screens as evidence of usability"
+text = "Keep the visual design tidy and consistent, but do not take attractive screens as evidence of usability."
+why = "People rate attractive designs as easier to use, which hides real problems in reviews and tests."
+check = "Every usability claim in the walkthrough rests on a task outcome, not on how the screens look."
+
+[[rule]]
+id = "UX-021"
+version = 1
+level = "MUST"
+title = "Size targets and text for the declared ages: 44 px targets for children, 16 px text for older adults"
+text = "Size targets and text for the declared ages. When the audience includes children under 13, every target a person operates is at least 44 by 44 CSS px, with no spacing exception. When it is for older adults (an `age_band` range starting at 65 or later, such as `65+`), running text is at least 16 px. Whether children under 13 are included comes from `age_band` when it is a range (`6-8`, `10-14`, `13+`), `65+` or `adult`, and otherwise from `under_13 = true` or `false` in `[audience]`; the audience script fails when that is missing or contradicts the range."
+why = "Small hands, and fingers and eyes that have aged, miss targets and text that suit a young adult; the general 24 px minimum in UX-004 is too small for them."
+check = "Run `python3 <skill>/scripts/checks/ux_render.py` from the project root; it lists each target under 44 by 44 px for a children's audience, and each block of running text under 16 px for an older one, with its selector, page and viewport. A link inside a sentence is exempt, because the text around it sets its size. An unstyled browser checkbox or radio is not exempt for children, who need it enlarged. A link visually hidden until focused (a skip link) is measured while focused. Running text is an element with at least five words of its own, outside a button or form field; headings and labels are not measured. The script reads the age from the product file and measures nothing for other ages. Needs node, Playwright and Chromium (`npm install --no-save playwright && npx playwright install chromium`); exit 127 means they are missing, which is not a pass."
+
+[[rule]]
+id = "UX-022"
+version = 1
+level = "MUST"
+title = "A command-line tool's error messages say what to do next, and parseable output has a stable format"
+text = "A command-line tool's error messages say what the person should do next, and anything a script would parse is available in a stable format."
+why = "A message that only says something went wrong leaves the person guessing, and scripts break when the shape of the output shifts."
+check = "Read the message each bad argument produces and say what to do next; name the stable format (JSON, one record per line) a script can parse. Code cannot decide these. The deterministic proxy for \"what to do next\" (the message names the input or points to `--help`) is already tested by the CLI script's stderr test. Which output a script would parse, and whether its shape stays stable between versions, is for the reviewer to judge: nothing in the product file can name a future version."

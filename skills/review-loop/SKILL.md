@@ -102,3 +102,8 @@ installed (`review-loop status` says whether the gate is active and where the ho
 - `references/criteria-guide.md`: writing criteria
 - `references/config.md`: every config key, with defaults
 - `references/standards-format.md`: standards packs, extending and disabling rules
+- `references/standards/*.toml`: the default pack and the optional `ux`, `terraform`, `brand-baseline`, `demo`
+  and `media` packs; when one is enabled, run the check scripts its rules name (`scripts/checks/`) and report
+  any check that could not run, with its reason, rather than passing it
+- `references/brand/brand.toml`: the brand template (copy to `.review-loop/brand.toml`); never invent a logo
+  or other asset, use the neutral defaults for blank fields and say which fields are missing

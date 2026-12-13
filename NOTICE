@@ -20,3 +20,13 @@ Ported from flyte-agent-factory:
 - The default standards pack (skills/review-loop/references/standards/default.toml),
   derived from the factory workspace standards (engineering, security, Python,
   TypeScript and shell). Rule IDs are unchanged; factory-only rules were dropped.
+- The optional standards packs (skills/review-loop/references/standards/ux.toml,
+  terraform.toml, brand-baseline.toml, demo.toml), derived from the factory
+  workspace standards (UX, Terraform, brand, demo), the UX check scripts in
+  skills/review-loop/scripts/checks/ (ux_*.py, _ux_common.py, ux_render.mjs)
+  and the tflint configuration (skills/review-loop/references/configs/tflint.hcl).
+  Rule IDs are unchanged; reworded rules are listed in each pack's header.
+- media.toml, DEMO-008 and DEMO-009 are new, written from the factory's demo
+  package checks and recording guidance; the brand template and the media and
+  brand checks, `media_normalise.py` included, are new (written for this product, not ported) and carry no
+  Union branding.

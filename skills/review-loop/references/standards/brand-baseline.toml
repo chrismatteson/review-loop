@@ -1,0 +1,125 @@
+# review-loop optional brand-baseline pack. Enable it with `packs = ["default", "brand-baseline"]` under
+# [standards] in .review-loop/config.toml; it is not part of the default set.
+# Derived from the flyte-agent-factory workspace standards (Apache-2.0, Union.ai); see NOTICE.
+# Rule IDs, levels and versions are kept unchanged. BR-001..BR-010 are all kept; none were dropped.
+# Applies only to visual or customer-facing deliverables (UI, docs sites, demos, reports, slides).
+# Generalised: the rules apply the user's own brand, read from `.review-loop/brand.toml` (a copy of
+# `<skill>/references/brand/brand.toml`), and fall back to the neutral defaults in that template when the file
+# or a field is absent. The source's palette tables, naming and logo directory are removed. No rule invents,
+# draws, recolours or approximates a logo or other asset. `<skill>` is the installed review-loop skill
+# directory (the one holding SKILL.md).
+# Reworded: BR-001..BR-010 (meaning-bearing text changed to remove source-specific mechanics):
+#   BR-001: "voice, audience and naming above" is now the brand file's voice, audience and name; "unfilled
+#           bracket placeholders" is now "unfilled FILL IN placeholders or template text"
+#   BR-002: "the chosen voice" is now the brand file's voice
+#   BR-003: "palette tokens above" is now the brand file's palette; contrast thresholds are kept
+#   BR-004: "as above" is now the brand file's type family and sizes
+#   BR-005: "official logo files in `brand/`" is now the logo paths in the brand file; a missing logo means no
+#           logo is shown
+#   BR-006: "spacing scale and layout width above" is now the brand file's spacing section
+#   BR-010: "do and do-not examples above" is now a fixed neutral do and do-not list inside the rule
+#   BR-007, BR-008, BR-009: each gained "Applies only to visual or customer-facing deliverables"
+#   BR-007: the check is rewritten
+#   BR-008: the check adds "(bars start at zero)"
+#   BR-009: the check adds the slides-and-videos sentence
+# New: none
+# Dropped: none
+# Checks. `python3 <skill>/scripts/checks/brand_check.py` is stdlib-only Python with no other tools. With no
+# argument it reads `.review-loop/brand.toml` if present, else the template. It prints each field the user has not
+# filled in and the default used, and says that no logo is configured when none is. Exit 0 is a pass (also when
+# fields are missing: report them), 1 means a filled colour pair fails WCAG AA, 2 means the file does not exist or
+# cannot be read, is not valid TOML, or has an unknown key, a wrong type or an unusable value.
+# The other checks are judged from the deliverable itself.
+
+pack = "brand-baseline"
+version = "2026.12"
+
+[[rule]]
+id = "BR-001"
+version = 1
+level = "MUST"
+title = "Use the user's brand voice, audience and name; no unfilled placeholders"
+text = "Applies only to visual or customer-facing deliverables. Use the voice, audience and name from the user's brand file (`.review-loop/brand.toml`), or the neutral defaults in `<skill>/references/brand/brand.toml` when the file or field is absent, and report which fields were missing. The deliverable contains no unfilled FILL IN placeholders and no leftover template text, and no other company or product name is presented as the brand."
+why = "A template is not a brand decision, and a deliverable that says FILL IN looks unfinished to the customer."
+check = "Run `python3 <skill>/scripts/checks/brand_check.py` and list the fields it reports as unfilled in the work's report. Then search the deliverable for `FILL IN`, `TODO`, `Lorem ipsum`, `[brand]`-style bracket text and names that are not the brand name. Any hit is a finding."
+
+[[rule]]
+id = "BR-002"
+version = 1
+level = "SHOULD"
+title = "Use the brand voice consistently"
+text = "Applies only to visual or customer-facing deliverables. Use the voice from the brand file consistently (the default is plain, factual, short sentences, no hype, numbers carry their caveat); do use plain verbs, do not use unexplained jargon."
+why = "Readers need a consistent voice."
+check = "Read the headings and three representative paragraphs. Do they match the voice in the brand file, with plain verbs and every technical term explained or familiar to the stated audience? Answer yes or no."
+
+[[rule]]
+id = "BR-003"
+version = 1
+level = "MUST"
+title = "Use the brand palette and meet WCAG AA contrast"
+text = "Applies only to visual or customer-facing deliverables. Use the palette from the brand file (or the neutral defaults) and meet WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text. Do not introduce colours outside the palette, except neutral tints for charts."
+why = "Colour must stay readable and recognisably the user's own."
+check = "Run `python3 <skill>/scripts/checks/brand_check.py` (it fails when a filled colour pair is below AA). Then measure the text and background colours actually rendered in the deliverable (browser developer tools or a screenshot sampler) and compare them with the palette and the 4.5:1 and 3:1 thresholds."
+
+[[rule]]
+id = "BR-004"
+version = 1
+level = "SHOULD"
+title = "Set typography from the brand file, with fallback fonts"
+text = "Applies only to visual or customer-facing deliverables. Set the type family and the title, body and caption sizes from the brand file (or the neutral defaults), with the fallback fonts the family lists."
+why = "Type hierarchy guides attention."
+check = "Inspect the computed fonts and heading, body and caption sizes (browser developer tools, or the font and size in the slide or document source) against the `[type]` section of the brand file. Do they match, with a fallback stack present?"
+
+[[rule]]
+id = "BR-005"
+version = 1
+level = "MUST"
+title = "Use only the user's official logo files, never draw or approximate a mark"
+text = "Applies only to visual or customer-facing deliverables. Use only the official logo files named in the brand file's `[logo]` section, unaltered, with the clear space it states. When no logo is configured, show no logo and report that none is configured. Never invent, draw, redraw, recolour, stretch or approximate a logo or any other brand asset, and never substitute a different company's mark."
+why = "Distorted or invented marks confuse identity."
+check = "Run `python3 <skill>/scripts/checks/brand_check.py`; it must say a logo is configured or that none is. For each logo in the deliverable, is its file one of the paths in `[logo]` with the original aspect ratio and the stated clear space? With no logo configured, is no logo-like mark present? Answer yes or no."
+
+[[rule]]
+id = "BR-006"
+version = 1
+level = "SHOULD"
+title = "Use the brand spacing scale and layout width"
+text = "Applies only to visual or customer-facing deliverables. Use the spacing scale, safe margin and maximum text measure from the brand file's `[spacing]` section (the defaults are an 8 px base scale, a 96 px safe margin on slides and a 72 character measure)."
+why = "Consistent rhythm improves scanning."
+check = "Inspect the spacing of a representative page or slide, with developer tools or a screenshot, against the `[spacing]` values. Do margins and gaps come from the scale, and is the longest text line within the maximum measure?"
+
+[[rule]]
+id = "BR-007"
+version = 1
+level = "MUST"
+title = "Use purposeful original imagery; no stock imagery"
+text = "Applies only to visual or customer-facing deliverables. Use purposeful original imagery; do not use stock imagery."
+why = "Visuals must explain this specific work."
+check = "List every image in the deliverable with its source file and state its purpose. Is each one original (a real screenshot, diagram or photo made for this work) and does each have a purpose? A stock or purposeless image is a finding."
+
+[[rule]]
+id = "BR-008"
+version = 1
+level = "MUST"
+title = "Label chart axes, units and sources and avoid misleading scales"
+text = "Applies only to visual or customer-facing deliverables. Label chart axes, units and sources and avoid misleading scales."
+why = "Charts must support accurate comparisons."
+check = "Inspect every chart for axis labels, units, a source and an appropriate baseline (bars start at zero). Does each chart pass all four? Answer yes or no per chart."
+
+[[rule]]
+id = "BR-009"
+version = 1
+level = "MUST"
+title = "Support keyboard access, visible focus and meaningful text alternatives"
+text = "Applies only to visual or customer-facing deliverables. Support keyboard access, visible focus and meaningful text alternatives."
+why = "Visual surfaces must work with assistive technology."
+check = "Using a browser, navigate every control by keyboard alone and confirm focus is visible at each step; inspect each image for a meaningful alt text or an equivalent text description. Static slides and videos without controls: confirm the narration or a transcript carries the content."
+
+[[rule]]
+id = "BR-010"
+version = 1
+level = "SHOULD"
+title = "Follow the neutral do and do-not examples"
+text = "Applies only to visual or customer-facing deliverables. Do: the brand file's background and text colours, one accent per view, big type, real screenshots. Do not: gradients, emoji, stock imagery, mock UI passed off as real, or a drawn or approximated logo."
+why = "Examples resolve ambiguous choices."
+check = "Confirm the deliverable follows the do list and has none of the do-not list. Name each violation found."

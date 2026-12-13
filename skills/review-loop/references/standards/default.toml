@@ -10,7 +10,8 @@
 #   ENG-016: branch deletion policy of the factory's permanent repo
 #   ENG-026: owner-escalation/business-recommendation process of the factory
 # Rules whose text was reworded to remove factory-specific clauses: ENG-004, ENG-007, ENG-015, ENG-024, SH-001.
-# Workspace packs not included here (UX, BR, DEMO, MEDIA, TF); they ship later as optional packs.
+# Workspace packs not included here (UX, BR, DEMO, MEDIA, TF); they ship as optional packs
+# (ux, terraform, brand-baseline, demo, media), see README.
 
 pack = "default"
 version = "2026.12"

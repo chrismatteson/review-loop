@@ -1,0 +1,65 @@
+$ tflint --init --config tflint.hcl
+All plugins are already installed
+exit 0
+
+$ tflint --config tflint.hcl
+5 issue(s) found:
+
+Warning: [Fixable] local.x is declared but not used (terraform_unused_declarations)
+
+  on bad_fmt.tf line 2:
+   2: x = 1
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.10.0/docs/rules/terraform_unused_declarations.md
+
+Notice: `unused` variable has no description (terraform_documented_variables)
+
+  on main.tf line 5:
+   5: variable "unused" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.10.0/docs/rules/terraform_documented_variables.md
+
+Warning: [Fixable] variable "unused" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 5:
+   5: variable "unused" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.10.0/docs/rules/terraform_unused_declarations.md
+
+Notice: `name` variable has no description (terraform_documented_variables)
+
+  on main.tf line 9:
+   9: variable "name" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.10.0/docs/rules/terraform_documented_variables.md
+
+Notice: `name` output has no description (terraform_documented_outputs)
+
+  on main.tf line 14:
+  14: output "name" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.10.0/docs/rules/terraform_documented_outputs.md
+
+exit 2
+
+$ terraform fmt -check -diff
+bad_fmt.tf
+--- old/bad_fmt.tf
++++ new/bad_fmt.tf
+@@ -1,3 +1,3 @@
+ locals {
+-x = 1
++  x = 1
+ }
+exit 3
+
+$ terraform init -backend=false
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+$ terraform validate
+Success! The configuration is valid.
+
+exit 0

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every check for this package: tests, formatting, lint, types, shellcheck.
-# Needs only python3 (and uv if present) plus shellcheck; it does not need git, so it works from a
+# Needs python3 (and uv if present), shellcheck, and ffmpeg/ffprobe with drawtext plus a TrueType font fontconfig can find (e.g. fonts-dejavu-core) for the media-check tests; it does not need git, so it works from a
 # plain copy of the package. Safe to rerun: the venv is reused when it works and synced to the lock.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

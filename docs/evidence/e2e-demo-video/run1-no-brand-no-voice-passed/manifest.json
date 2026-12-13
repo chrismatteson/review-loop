@@ -1,0 +1,53 @@
+{
+  "audience": "Data engineers who receive CSV exports from other teams",
+  "subject": "Catching a renamed CSV column against a saved contract before the file is loaded",
+  "kind": "showcase",
+  "voice": {
+    "source": "default-tts",
+    "name": "flite slt (ffmpeg libflite filter)",
+    "reason": "No brand file or user voice is configured; espeak-ng, piper and macOS say are not installed here, so ffmpeg's flite voice slt was the best available (synthetic, not neural)."
+  },
+  "sections": [
+    {
+      "slide": "assets/slides/01-problem.png",
+      "voiceover": "assets/audio/01-problem.wav",
+      "text": "Another team renames a column in their export. Your pipeline loads it anyway, and the damage shows up days later.",
+      "seconds": 8.43
+    },
+    {
+      "slide": "assets/slides/02-result.png",
+      "voiceover": "assets/audio/02-result.wav",
+      "text": "Here is the result you want. The check stops the file and names the column that moved.",
+      "seconds": 6.14
+    },
+    {
+      "slide": "assets/slides/03-contract.png",
+      "voiceover": "assets/audio/03-contract.wav",
+      "text": "The contract is just a short list of column names, saved once from a good export. A matching file passes quietly.",
+      "seconds": 8.52
+    },
+    {
+      "slide": "assets/slides/04-renamed.png",
+      "voiceover": "assets/audio/04-renamed.wav",
+      "text": "Now the next export arrives. Customer I D has become client I D, so the check exits with one, and your scheduler never starts the load.",
+      "seconds": 9.53
+    },
+    {
+      "slide": "assets/slides/05-end.png",
+      "voiceover": "assets/audio/05-end.wav",
+      "text": "It only looks at the header names and their order, not the values underneath. Run it first, and fail early.",
+      "seconds": 7.44
+    }
+  ],
+  "code": {
+    "entry": "code/schemacheck.py",
+    "commands": [
+      "python3 schemacheck.py orders.csv orders.contract.json",
+      "python3 schemacheck.py orders_renamed.csv orders.contract.json"
+    ],
+    "run_from": "demo/schema-guard/code"
+  },
+  "video": "schema-guard.mp4",
+  "command": "ffmpeg -y -loop 1 -framerate 25 -t 8.43 -i assets/slides/01-problem.png -loop 1 -framerate 25 -t 6.14 -i assets/slides/02-result.png -loop 1 -framerate 25 -t 8.52 -i assets/slides/03-contract.png -loop 1 -framerate 25 -t 9.53 -i assets/slides/04-renamed.png -loop 1 -framerate 25 -t 7.44 -i assets/slides/05-end.png -i assets/audio/01-problem.wav -i assets/audio/02-result.wav -i assets/audio/03-contract.wav -i assets/audio/04-renamed.wav -i assets/audio/05-end.wav -filter_complex '[0:v]format=yuv420p,setsar=1[v0];[5:a]apad=whole_dur=8.43,aresample=44100[a0];[1:v]format=yuv420p,setsar=1[v1];[6:a]apad=whole_dur=6.14,aresample=44100[a1];[2:v]format=yuv420p,setsar=1[v2];[7:a]apad=whole_dur=8.52,aresample=44100[a2];[3:v]format=yuv420p,setsar=1[v3];[8:a]apad=whole_dur=9.53,aresample=44100[a3];[4:v]format=yuv420p,setsar=1[v4];[9:a]apad=whole_dur=7.44,aresample=44100[a4];[v0][a0][v1][a1][v2][a2][v3][a3][v4][a4]concat=n=5:v=1:a=1[v][a0];color=c=0x2EC4B6:s=1280x6:r=25,format=yuv420p[bar];[v][bar]overlay=x='\"'\"'-w+W*t/40.06'\"'\"':y=H-6:shortest=1[vo];[a0]loudnorm=I=-16:TP=-1.5:LRA=11[ao]' -map '[vo]' -map '[ao]' -c:v libx264 -pix_fmt yuv420p -r 25 -c:a aac -b:a 160k -ar 44100 -movflags +faststart -t 40.06 schema-guard.mp4",
+  "command_cwd": "demo/schema-guard"
+}

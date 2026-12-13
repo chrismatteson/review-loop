@@ -39,7 +39,7 @@ explicit_package_bases = true
 warn_unreachable = true
 # tests/ and bench/ are not packages: their modules import siblings (conftest, pack_checks,
 # callcap) by bare name, exactly as pytest and the bench scripts put them on sys.path.
-mypy_path = ["skills/review-loop/scripts", "tests", "bench"]
+mypy_path = ["skills/review-loop/scripts", "skills/review-loop/scripts/checks", "tests", "bench"]
 
 [[tool.mypy.overrides]]
 # With tests/ on mypy_path the test files are top-level modules, and mypy's override patterns
@@ -49,14 +49,21 @@ module = [
     "conftest",
     "pack_checks",
     "test_bench",
+    "test_brand_check",
     "test_cli",
+    "test_e2e_demo_video",
     "test_engines",
     "test_findings",
     "test_gate",
     "test_hooks",
     "test_install",
     "test_loop",
+    "test_media_check",
+    "test_media_normalise",
     "test_packaging",
+    "test_pack_media",
+    "test_pack_ux",
+    "test_packs_optional",
     "test_progress",
     "test_standards",
 ]

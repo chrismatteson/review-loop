@@ -1,0 +1,36 @@
+9139d9a demo: schema-guard showcase video
+
+ demo/schema-guard/README.md                     |  25 +++++++++++
+ demo/schema-guard/assets/audio/01-problem.wav   | Bin 0 -> 655404 bytes
+ demo/schema-guard/assets/audio/02-result.wav    | Bin 0 -> 453426 bytes
+ demo/schema-guard/assets/audio/03-contract.wav  | Bin 0 -> 662902 bytes
+ demo/schema-guard/assets/audio/04-renamed.wav   | Bin 0 -> 751984 bytes
+ demo/schema-guard/assets/audio/05-end.wav       | Bin 0 -> 568086 bytes
+ demo/schema-guard/assets/manifest.json          |  53 ++++++++++++++++++++++++
+ demo/schema-guard/assets/slides/01-problem.png  | Bin 0 -> 37334 bytes
+ demo/schema-guard/assets/slides/02-result.png   | Bin 0 -> 31902 bytes
+ demo/schema-guard/assets/slides/03-contract.png | Bin 0 -> 42460 bytes
+ demo/schema-guard/assets/slides/04-renamed.png  | Bin 0 -> 37552 bytes
+ demo/schema-guard/assets/slides/05-end.png      | Bin 0 -> 30776 bytes
+ demo/schema-guard/code/orders.contract.json     |  10 +++++
+ demo/schema-guard/code/orders.csv               |   5 +++
+ demo/schema-guard/code/orders_renamed.csv       |   5 +++
+ demo/schema-guard/code/schemacheck.py           |  42 +++++++++++++++++++
+ demo/schema-guard/schema-guard.mp4              | Bin 0 -> 924484 bytes
+ demo/schema-guard/test_demo.py                  |  29 +++++++++++++
+ 18 files changed, 169 insertions(+)
+cfa0141 pin criteria
+
+ .review-loop/CRITERIA.md | 12 ++++++++++++
+ .review-loop/config.toml | 12 ++++++++++++
+ 2 files changed, 24 insertions(+)
+f31d21a schemacheck: compare a CSV header with a contract
+
+ .gitignore                |  3 +++
+ README.md                 |  8 ++++++++
+ data/orders.contract.json | 10 ++++++++++
+ data/orders.csv           |  5 +++++
+ data/orders_renamed.csv   |  5 +++++
+ schemacheck.py            | 38 ++++++++++++++++++++++++++++++++++++++
+ test_schemacheck.py       | 20 ++++++++++++++++++++
+ 7 files changed, 89 insertions(+)

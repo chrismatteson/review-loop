@@ -1,0 +1,8 @@
+ok    index.html@320x640
+ok    index.html@1280x800
+Not measured on any page: closed shadow roots and cross-origin frames (their content cannot be reached from the page); text drawn inside images, canvas or video; console errors later than about 1s after the network goes quiet
+Reflow (no horizontal scrolling) was checked at 320px wide
+Keyboard reach and visible focus were checked at the largest viewport only (1280x800)
+Evidence: 2 screenshots and report.json in ux-evidence/
+PASS: 0 findings
+exit 0

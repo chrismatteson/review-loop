@@ -1,0 +1,114 @@
+# review-loop optional demo pack. Enable it with `packs = ["default", "demo"]` under [standards] in
+# .review-loop/config.toml; it is not part of the default set.
+# Derived from the flyte-agent-factory workspace standards (Apache-2.0, Union.ai); see NOTICE.
+# Rule IDs, levels and versions are kept unchanged for DEMO-001..DEMO-007; none were dropped.
+# Applies to any product demo: a short deliverable (README, runnable code, recording) that shows a capability.
+# Two kinds. A pattern demo shows one pattern or feature and the code is part of what the audience reads. A
+# showcase demo shows the whole product through its UI or command line and the code is not the subject.
+# A pattern demo may waive these default-pack rules with `disable` in .review-loop/config.toml, because the
+# demo is not production code: ENG-004 (test-first discipline: the demo keeps one end-to-end test instead,
+# DEMO-004) and ENG-010 (deployment configuration). A showcase demo disables nothing: the default pack
+# applies in full, plus DEMO-006 and DEMO-007.
+# Dropped: none
+# Reworded: DEMO-001, DEMO-002, DEMO-003, DEMO-006, DEMO-007 (source-specific mechanics taken out):
+#   DEMO-001: the check adds "Do they name the kind (pattern or showcase) and exactly one pattern or feature?
+#             Answer yes or no."
+#   DEMO-002: the text adds "Does not apply to a showcase demo."
+#   DEMO-003: the check adds "and justify or remove each hit"
+#   DEMO-006: the source's `Applies: showcase` line is folded into the text; "from a clean checkout, with no
+#             wrapper scripts" is kept
+#   DEMO-007: "agent and harness artifacts" now names agent names, prompt or brief files, harness config and
+#             session UIs, instead of the factory's BRIEF.md and CLAUDE.md; "console pages" is now "web pages"; the source's
+#             `Applies: showcase` line is folded into the text
+# Verbatim (word for word the factory text, not reworded): DEMO-004, DEMO-005
+# New (not in the factory standard):
+#   DEMO-008: audience, subject and story shape decided before planning (from the factory's demo-package
+#             guidance)
+#   DEMO-009: the demo is one shareable folder with sources kept so it re-renders without re-recording
+#             (from the factory's demo-package checks)
+# Checks use only the demo folder and a media player. For the recording's technical checks see the optional
+# media pack (MEDIA-001..MEDIA-005), which needs ffmpeg and ffprobe.
+
+pack = "demo"
+version = "2026.12"
+
+[[rule]]
+id = "DEMO-001"
+version = 1
+level = "MUST"
+title = "State the kind of demo and the one pattern or feature it shows"
+text = "State which kind the demo is (pattern or showcase) and the one pattern or feature it shows, in the first two lines of its README."
+why = "Every other decision follows from the kind and the single subject."
+check = "Read the README's first two lines. Do they name the kind (pattern or showcase) and exactly one pattern or feature? Answer yes or no."
+
+[[rule]]
+id = "DEMO-002"
+version = 1
+level = "MUST"
+title = "Keep a pattern demo's code to the minimum that shows the pattern"
+text = "In a pattern demo, keep the code to the minimum that shows the pattern: no layers, options, abstractions or error handling beyond what the pattern itself needs. Does not apply to a showcase demo."
+why = "Anything else competes with the one thing the audience should take away."
+check = "For each function, module and option, say how it serves the shown pattern; anything that does not is a finding."
+
+[[rule]]
+id = "DEMO-003"
+version = 1
+level = "MUST"
+title = "Make the demo do real work on realistic data"
+text = "Make the demo do real work on realistic data, not stubs or toy placeholders."
+why = "A demo that fakes the work proves nothing."
+check = "Run it and confirm it calls the real system and produces a real result; search for mock, fake, dummy, foo and bar and justify or remove each hit."
+
+[[rule]]
+id = "DEMO-004"
+version = 1
+level = "MUST"
+title = "Give every demo one end-to-end functional test"
+text = "Give every demo one functional test that runs it end to end and checks the result; unit tests are not required for pattern demos."
+why = "A demo that silently breaks is worse than none, but its code is not a library."
+check = "Run the documented test command; it executes the demo and asserts on its output."
+
+[[rule]]
+id = "DEMO-005"
+version = 1
+level = "SHOULD"
+title = "Make a pattern demo readable top to bottom in one sitting"
+text = "Make a pattern demo readable top to bottom in one sitting: one entry file where possible, names that read as the story, comments only where the pattern needs a why."
+why = "The audience reads demo code once, in order."
+check = "Read the entry file start to finish; flag any jump to another file that is not essential to the pattern."
+
+[[rule]]
+id = "DEMO-006"
+version = 1
+level = "MUST"
+title = "Run a showcase demo with one documented command"
+text = "In a showcase demo, run the demo with one documented command from a clean checkout, with no wrapper scripts."
+why = "The command is part of what is being shown."
+check = "Follow the README from a clean checkout; the run is a single command line."
+
+[[rule]]
+id = "DEMO-007"
+version = 1
+level = "MUST"
+title = "Keep agent and harness artifacts out of everything the audience sees"
+text = "In a showcase demo, keep agent and harness artifacts (agent names, prompt or brief files, harness config, session UIs) out of everything the audience sees: names, files, web pages and recordings."
+why = "The audience should see the product, not how it was made."
+check = "Search the demo folder, file names and run names for claude, agent, prompt, brief and harness config files (for example CLAUDE.md, AGENTS.md, .claude/); play the recording or step through its frames and confirm no agent name, session UI or terminal prompt from the harness appears."
+
+[[rule]]
+id = "DEMO-008"
+version = 1
+level = "MUST"
+title = "Decide audience and subject before planning, and shape the story around them"
+text = "Before planning, decide the audience (their role and the decision they are making) and the subject (the capability being shown, distinct from the example used to show it). State both in the first two lines of the README (audience first, then subject) and in the manifest. The demo opens on the viewer's problem, shows the result before the mechanism, follows one workflow, and finishes on the result. A video runs 30 to 60 seconds unless the brief says otherwise."
+why = "A demo without a named audience and subject drifts into a feature tour; the viewer must know in seconds why it matters to them."
+check = "Read README lines 1 and 2 and the manifest `audience` and `subject` fields (assets/manifest.json). Are all named, the same in both places, and is the subject a capability rather than the example? Then watch the video against them: does it open on the problem, show the result before how, stay on one workflow, end on the result, and run 30 to 60 seconds (or the length the brief set)?"
+
+[[rule]]
+id = "DEMO-009"
+version = 1
+level = "MUST"
+title = "Ship the demo as one shareable folder with its sources kept"
+text = "The demo is one shareable folder, `demo/<name>/`, named after the work: the README, the trimmed runnable code, the MP4 deliverable `<name>.mp4`, and `assets/` holding the kept sources (slides, screen capture, one audio file per narration line) and `assets/manifest.json`, so one slide, line or music change re-renders without re-recording. It holds no analysis scripts, raw dumps or scratch files. Every claim on screen is true and caveated, and the data is realistic, not placeholder."
+why = "A demo that cannot be handed over, or fixed without redoing the recording, will not be reused."
+check = "List the folder (`find demo/<name> -type f`). Is there anything beyond the README, code, MP4 and assets? Does every path in the manifest exist? Check each on-screen claim against the run output. Is any recording with a visible mistake still in the folder rather than re-recorded? Answer yes or no for each."

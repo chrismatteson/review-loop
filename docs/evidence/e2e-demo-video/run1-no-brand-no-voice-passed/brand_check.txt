@@ -1,0 +1,28 @@
+brand file: /home/flyte/rl/skills/review-loop/references/brand/brand.toml
+missing brand.name: not filled in; using ''
+missing logo.dark: not filled in; using ''
+missing logo.light: not filled in; using ''
+missing logo.clear_space: not filled in; using 'keep free space around the logo at least equal to its height'
+missing palette.background: not filled in; using '#1E2124'
+missing palette.surface: not filled in; using '#2A2E33'
+missing palette.text: not filled in; using '#F2F4F5'
+missing palette.muted: not filled in; using '#A3ABB2'
+missing palette.accent: not filled in; using '#2EC4B6'
+missing palette.text_on_accent: not filled in; using '#0B1114'
+missing type.family: not filled in; using 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif'
+missing type.title_px: not filled in; using 72
+missing type.body_px: not filled in; using 40
+missing type.caption_px: not filled in; using 28
+missing voice.tone: not filled in; using 'plain, factual, short sentences; no hype; numbers carry their caveat'
+missing voice.audience: not filled in; using ''
+missing voice.tts_command: not filled in; using ''
+missing spacing.base_px: not filled in; using 8
+missing spacing.scale: not filled in; using [8, 16, 24, 32, 48, 64, 96]
+missing spacing.safe_margin_px: not filled in; using 96
+missing spacing.max_measure_chars: not filled in; using 72
+missing frames.title_seconds: not filled in; using 3
+missing frames.end_seconds: not filled in; using 3
+missing frames.title_background: not filled in; using ''
+missing frames.end_text: not filled in; using ''
+logo: none configured -- no logo will be shown; never draw one
+PASS contrast: all 6 text pairs reach 4.5:1

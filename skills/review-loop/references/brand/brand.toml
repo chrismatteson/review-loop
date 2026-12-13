@@ -1,0 +1,79 @@
+# Brand template for review-loop's media and demo checks.
+# Copy this file to `.review-loop/brand.toml` in your repository and fill in what you have.
+# Every value below is a neutral default: a field you leave as it is (or empty) is reported by
+# `brand_check.py` as "not filled in" and the default is used. Nothing here is a real brand.
+
+[brand]
+# FILL IN: your product or company name exactly as it is written in your own materials.
+name = ""
+
+[logo]
+# FILL IN: path to your OFFICIAL logo file for dark backgrounds (SVG preferred). Empty = no logo is shown.
+# Logo paths are relative to the directory the check runs from (normally the repository root).
+# Never redraw, recolour or approximate a logo; use the file your brand team publishes.
+dark = ""
+# FILL IN: path to your OFFICIAL logo file for light backgrounds (SVG preferred). Empty = no logo is shown.
+light = ""
+# FILL IN: your logo clear-space rule in words, e.g. "keep free space equal to the logo's height on all sides".
+clear_space = "keep free space around the logo at least equal to its height"
+
+[palette]
+# FILL IN: the six colours as #RRGGBB. Every text pair (text and muted on background and on surface;
+# accent on background; text_on_accent on accent; text and muted on frames.background) must reach
+# WCAG AA contrast, 4.5:1; brand_check fails the pair otherwise.
+# FILL IN: slide and title-frame background.
+background = "#1E2124"
+# FILL IN: cards and panels drawn on the background.
+surface = "#2A2E33"
+# FILL IN: main text colour.
+text = "#F2F4F5"
+# FILL IN: secondary text (captions, labels).
+muted = "#A3ABB2"
+# FILL IN: your single accent colour, used sparingly for emphasis.
+accent = "#2EC4B6"
+# FILL IN: text drawn on top of the accent colour.
+text_on_accent = "#0B1114"
+
+[type]
+# FILL IN: your font family list, most preferred first. Inter is open source (OFL) and optional: if no
+# listed font is installed the demo tooling falls back to the system's default font.
+family = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+# FILL IN: title size in pixels at 1920x1080 (scaled for other sizes); a whole number above 0.
+title_px = 72
+# FILL IN: body text size in pixels; a whole number above 0.
+body_px = 40
+# FILL IN: caption size in pixels; a whole number above 0.
+caption_px = 28
+
+[voice]
+# FILL IN: how your narration and copy should sound.
+tone = "plain, factual, short sentences; no hype; numbers carry their caveat"
+# FILL IN: who watches and reads, e.g. "data engineers deciding whether to adopt a check".
+audience = ""
+# FILL IN: a command that speaks a line in YOUR chosen voice. `{text}` is replaced by the line and `{out}`
+# by the WAV path to write, e.g. `my-tts --text {text} --out {out}`. Empty = the best default voice
+# available on the machine is used, and the manifest says so. A command must contain both `{text}` and `{out}`
+# and close its quotes; brand_check.py exits 2 otherwise.
+tts_command = ""
+
+[spacing]
+# FILL IN: only if your brand has its own grid: the base unit in pixels (default: an 8 px grid); a whole
+# number above 0.
+base_px = 8
+# FILL IN: the spacing steps you allow, in pixels, built from the base unit; a non-empty list of whole
+# numbers above 0.
+scale = [8, 16, 24, 32, 48, 64, 96]
+# FILL IN: minimum distance in pixels from any frame edge to text, at 1920x1080; a whole number, 0 or more.
+safe_margin_px = 96
+# FILL IN: longest line of body text in characters; a whole number above 0.
+max_measure_chars = 72
+
+[frames]
+# FILL IN: seconds the title frame is shown; a whole number above 0; over 20 fails MEDIA-005's freeze bar.
+title_seconds = 3
+# FILL IN: seconds the end frame is shown; a whole number above 0; over 20 fails MEDIA-005's freeze bar.
+end_seconds = 3
+# FILL IN: background colour of the title and end frames. Empty = palette.background.
+background = ""
+# FILL IN: text on the end frame. Empty = your brand name, else the demo title.
+end_text = ""

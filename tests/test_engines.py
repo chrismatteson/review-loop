@@ -570,6 +570,33 @@ def wait_for_exit(proc, seconds=30):
         time.sleep(0.05)
 
 
+def kills_and_processes(kills):
+    """What a failed leave-alone test saw: the signals this process sent, and every process `ps` lists."""
+    shown = subprocess.run(
+        ["ps", "-A", "-o", "pid,pgid,stat,etimes,args"], capture_output=True, text=True
+    )
+    return f"signals sent: {kills}\n{shown.stdout}"
+
+
+@pytest.fixture
+def kills(monkeypatch):
+    """Log every signal this process sends (they still go out), to tell who killed a process left alone."""
+    sent = []
+    real_kill, real_killpg = os.kill, os.killpg
+
+    def kill(pid, signum):
+        sent.append(("kill", pid, signum))
+        real_kill(pid, signum)
+
+    def killpg(pgid, signum):
+        sent.append(("killpg", pgid, signum))
+        real_killpg(pgid, signum)
+
+    monkeypatch.setattr(os, "kill", kill)
+    monkeypatch.setattr(os, "killpg", killpg)
+    return sent
+
+
 def start_recorded_sleeper():
     """Start a `sleep` in a session of its own and record it, as the runner would; return its Popen."""
     sleeper = subprocess.Popen(["sleep", "600"], start_new_session=True)
@@ -608,7 +635,7 @@ def test_kill_recorded_kills_a_leader_whatever_its_argv_looks_like(
             leader.wait()
 
 
-def test_kill_recorded_leaves_a_process_that_started_after_its_record_line(tmp_path):
+def test_kill_recorded_leaves_a_process_that_started_after_its_record_line(tmp_path, kills):
     # An id reused by a newer process: the line is older than the process, so it is not ours.
     record = tmp_path / "processes"
     stranger = subprocess.Popen(["sleep", "600"], start_new_session=True)
@@ -618,6 +645,11 @@ def test_kill_recorded_leaves_a_process_that_started_after_its_record_line(tmp_p
         assert procs.kill_recorded(record) == []
         with pytest.raises(subprocess.TimeoutExpired):
             stranger.wait(timeout=2)
+            # Only reached when the process exited, i.e. kill_recorded wrongly killed it: raises must not
+            # then be satisfied, so the failure has to be raised inside the block.
+            pytest.fail(
+                f"{stranger.pid} exited {stranger.returncode}; {kills_and_processes(kills)}"
+            )
     finally:
         procs._signal_group(stranger.pid, signal.SIGKILL)
         stranger.wait()
@@ -688,7 +720,9 @@ def test_kill_recorded_kills_a_leaderless_group_by_the_records_mtime(tmp_path, d
         procs._signal_group(pgid, signal.SIGKILL)
 
 
-def test_kill_recorded_leaves_a_leaderless_group_whose_record_is_older_than_its_members(tmp_path):
+def test_kill_recorded_leaves_a_leaderless_group_whose_record_is_older_than_its_members(
+    tmp_path, kills
+):
     # An unrelated group that took over the id after the review died: it started long after the last sign
     # of life.
     record = tmp_path / "processes"
@@ -697,7 +731,7 @@ def test_kill_recorded_leaves_a_leaderless_group_whose_record_is_older_than_its_
         long_ago = time.time() - 30
         os.utime(record, (long_ago, long_ago))
         assert procs.kill_recorded(record) == []
-        assert is_alive(member)
+        assert is_alive(member), f"member {member}; {kills_and_processes(kills)}"
     finally:
         procs._signal_group(pgid, signal.SIGKILL)
 

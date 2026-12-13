@@ -8,17 +8,7 @@ permissions: {contents: read}
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    # About 2x the worst measured checks.sh (pytest dominates; see docs/follow-ups.md for parallelising it),
-    # on 2026-12-12 unless stated, 4 vCPUs, warm venv, end to end:
-    # - 15m16s or more (pytest alone took 15m16s, 956 tests; that run then stopped on a lint error), load average ~11;
-    # - 13m52s and 10m17s (894 tests), load average ~24;
-    # - 8m16s and 6m54s (957 tests, from a plain copy), load average 9.1 falling to 7.3;
-    # - 7m51s and 8m30s (965 tests, from a plain copy as uid 1000), load average 11.7 falling to 6.8;
-    # - 13m52s and 9m27s (984 tests, from a plain copy as uid 1000), load average 18.6, 13.4, then 16.4;
-    # - 14m17s and 11m34s (985 tests, from a plain copy as uid 1000), load average 13.6, 12.9, then 11.4;
-    # - 14m52s and 9m37s (1003 tests, from a plain copy as uid 1000), load average 12.8, 15.4, then 13.2;
-    # - 8m39s and 9m18s (1004 tests, the final code, from a plain copy as uid 1000, on 2026-12-13), load average 10.2, 6.8, then 16.0.
-    # 2 x 15m16s ~ 31.
+    # About 2x the worst measured checks.sh run; the table in docs/follow-ups.md lists them.
     timeout-minutes: 31
     steps:
       # Actions are pinned by commit, not tag: a tag can be moved to other code.
@@ -34,4 +24,8 @@ jobs:
           echo "8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198  $RUNNER_TEMP/shellcheck.tar.xz" | sha256sum --check
           tar -xJf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
           sudo install "$RUNNER_TEMP/shellcheck-v0.11.0/shellcheck" /usr/local/bin/shellcheck
+      # The media-check tests encode and measure real video; Ubuntu's ffmpeg has the flite voice and drawtext;
+      # espeak-ng is installed as well, so make_demo finds it before it falls back to flite.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng fonts-dejavu-core
       - run: bash checks.sh

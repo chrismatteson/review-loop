@@ -910,8 +910,9 @@ def test_a_finished_review_leaves_no_reaper(h, hanging, monkeypatch):
 
 def test_review_obeys_overall_deadline(h, tmp_path, monkeypatch):
     # The gate takes 2s of the deadline; the rest has to cover cloning a snapshot for each judge and
-    # starting them, so that the deadline hits while they run.
-    h.write_config('[gate]\nchecks = ["sleep 1", "sleep 1"]\n[review]\ndeadline = 4\n')
+    # starting them, so that the deadline hits while they run. 2s of that was too little on a loaded
+    # node (load average ~14: the judges had not started when the deadline hit), so it has 6s.
+    h.write_config('[gate]\nchecks = ["sleep 1", "sleep 1"]\n[review]\ndeadline = 8\n')
     h.pin()
     h.write("src/app.py", WORK)
     pids = tmp_path / "pids"
@@ -920,9 +921,9 @@ def test_review_obeys_overall_deadline(h, tmp_path, monkeypatch):
     started = time.monotonic()
     outcome = h.review()
     elapsed = time.monotonic() - started
-    assert 4 <= elapsed < 4 + procs.GRACE + 3
+    assert 8 <= elapsed < 8 + procs.GRACE + 3
     assert outcome.kind == loop.BLOCK and outcome.undecided
-    assert "deadline of 4s" in outcome.reason
+    assert "deadline of 8s" in outcome.reason
     last = state.read_rounds(h.root)[-1]
     assert (last["kind"], last["cause"]) == ("undecided", "deadline")
     task = load_existing_task(h.root)

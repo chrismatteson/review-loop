@@ -1,0 +1,118 @@
+# review-loop optional Terraform standards pack; enable with `[standards] packs = ["default", "terraform"]`.
+# Derived from the flyte-agent-factory workspace standards, languages/terraform (Apache-2.0, Union.ai); see NOTICE.
+# Rule IDs, levels and versions are kept unchanged.
+# Dropped: none
+# Reworded: TF-001 (check: "those four files" is now a named list plus the supporting directories of TF-005), TF-002 (check now points at the shipped references/configs/tflint.hcl), TF-006, TF-008, TF-011, TF-012 (checks now name the exact command or tool)
+# New: none
+# Needs: terraform and tflint on PATH for TF-002 and TF-012.
+
+pack = "terraform"
+version = "2026.12"
+
+[[rule]]
+id = "TF-001"
+version = 1
+level = "MUST"
+title = "Every Terraform module uses terraform.tf, main.tf, variables.tf and outputs.tf"
+text = "Every Terraform module uses terraform.tf, main.tf, variables.tf and outputs.tf, with submodules as chapters, following the standard module structure and the existing style guide."
+why = "Every module reads the same way."
+check = "Does every module directory contain exactly terraform.tf, main.tf, variables.tf and outputs.tf (plus the supporting directories of TF-005)?"
+
+[[rule]]
+id = "TF-002"
+version = 1
+level = "MUST"
+title = "Document every variable and output, name resources as nouns, and keep inputs optional"
+text = "Every variable has a type and description and every output has a description; resources are named with nouns that don't repeat the resource type; avoid overusing variables and locals; use count and for_each sparingly; and make most inputs optional with sensible defaults."
+why = "This is HashiCorp's and Google's current style guidance."
+check = "`tflint --init && tflint --recursive --config <skill>/references/configs/tflint.hcl` (tflint with the terraform ruleset; `<skill>` is the review-loop skill directory that ships `tflint.hcl`) passes, including the terraform_documented_variables and terraform_documented_outputs rules."
+
+[[rule]]
+id = "TF-003"
+version = 1
+level = "MUST"
+title = "Keep variables in variables.tf and outputs in outputs.tf, each in alphabetical order"
+text = "Keep variable blocks in `variables.tf` and output blocks in `outputs.tf`, each in alphabetical order."
+why = "They are the module's contract and are looked up, not read linearly."
+check = "Extract block names from each file and compare with their sorted order."
+
+[[rule]]
+id = "TF-004"
+version = 1
+level = "SHOULD"
+title = "Order main.tf the way a person would build it"
+text = "Order `main.tf` the way a person would build it: providers first, then globally used items (random naming suffixes, account/client data sources, locals), then resources and module calls with dependencies before dependents, grouping related resources only where it keeps that flow."
+why = "Terraform ignores order but readers do not."
+check = "Read `main.tf` top to bottom and flag any reference to a resource defined further down that is not a deliberate grouping."
+
+[[rule]]
+id = "TF-005"
+version = 1
+level = "MUST"
+title = "Lay out supporting files in files/, templates/, modules/, examples/ and tests/"
+text = "Lay out supporting files as: `files/` for static files (named as at their destination), `templates/` for templates (destination name plus `.tmpl`), `modules/` for submodules, `examples/` for usage examples, `tests/` for tests; nothing unrelated to the module."
+why = "A predictable layout makes any module navigable at a glance."
+check = "List non-`.tf` files in the module; each must sit in the matching directory with the matching naming."
+
+[[rule]]
+id = "TF-006"
+version = 1
+level = "MUST"
+title = "Declare provider and module versions only in required_providers and on module calls"
+text = "Declare provider and module versions only in `required_providers` and `version` on module calls; never a `version` argument inside a `provider` block."
+why = "Version constraints in provider blocks behave unpredictably across child modules."
+check = "Run `grep -rn -A8 '^provider ' --include=*.tf .`; does any `provider` block contain a `version` argument?"
+
+[[rule]]
+id = "TF-007"
+version = 1
+level = "MUST"
+title = "Make modules reusable without edits by generating unique names"
+text = "Make modules reusable without edits: generate unique names from a `random_id`/`random_string` suffix (optionally overridden by a prefix variable) rather than hardcoded names."
+why = "Two copies of a module must be able to run side by side."
+check = "Inspect name arguments of resources with globally or account-unique names for a random suffix or prefix input."
+
+[[rule]]
+id = "TF-008"
+version = 1
+level = "SHOULD"
+title = "Do not use count as an on/off switch outside general-purpose modules"
+text = "Do not use `count` as an on/off switch in modules that are not general-purpose registry-style modules; copy and adapt the module instead."
+why = "Switch logic makes most of the code conditional and hard to read for one use case."
+check = "`grep -rnE 'count *= *(var|local)\\.' --include=*.tf .`; is any hit a boolean on/off switch in a module that is not a general-purpose registry-style module?"
+
+[[rule]]
+id = "TF-009"
+version = 1
+level = "MUST"
+title = "Comment the why on meta-arguments, dynamic blocks and non-trivial expressions"
+text = "Comment the why on meta-arguments (`count`, `for_each`, `lifecycle`, `depends_on`) and on dynamic blocks and non-trivial expressions, using `#` comments only; do not restate what a resource obviously does."
+why = "Meta-arguments and dynamic code carry intent the block itself cannot show."
+check = "Inspect every meta-argument and dynamic block for a preceding `#` comment; flag `//` and `/* */` comments outside commented-out code."
+
+[[rule]]
+id = "TF-010"
+version = 1
+level = "MUST"
+title = "Pass provider credentials through environment variables or workload identity"
+text = "Pass provider credentials through provider environment variables or workload identity, never through Terraform variables or literals."
+why = "Variables are written to state; environment variables are not."
+check = "Inspect provider blocks and variables for credential arguments; confirm the README documents the environment variables instead."
+
+[[rule]]
+id = "TF-011"
+version = 1
+level = "MUST"
+title = "Do not use provisioners or the external data source for configuration"
+text = "Do not use provisioners (`local-exec`, `remote-exec`, `file`) or the `external` data source for configuration; use images, cloud-init/userdata, or a scheduler."
+why = "Provisioners are not idempotent, handle failure and drift poorly, and can exfiltrate credentials."
+check = "`grep -rn 'provisioner\\|data \"external\"' --include=*.tf .` returns nothing."
+
+[[rule]]
+id = "TF-012"
+version = 1
+level = "MUST"
+title = "Run the Terraform formatter"
+text = "Run the Terraform formatter."
+why = "Machine checks enforce consistent formatting."
+check = "`terraform fmt -check -recursive` (terraform CLI) exits 0."

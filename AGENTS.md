@@ -1,7 +1,10 @@
 # AGENTS.md
 
 - Run all checks: `bash checks.sh` (builds `.venv` from `requirements-dev.txt`, then pytest, ruff
-  format and lint, mypy, shellcheck). Tests alone: `.venv/bin/python -m pytest`.
+  format and lint, mypy, shellcheck). It needs shellcheck, ffmpeg and ffprobe built with drawtext, and a
+  TrueType font fontconfig can find, for example `sudo apt-get install ffmpeg fonts-dejavu-core shellcheck`
+  (as in `.github/workflows/checks.yml`). Without them the media tests fail naming the missing tool; they do
+  not skip. Tests alone: `.venv/bin/python -m pytest`.
 - Layout: the logic is the Python package `skills/review-loop/scripts/review_loop/`; run it as
   `python3 skills/review-loop/scripts/review-loop.py <subcommand>`. Judge prompts and the default standards
   pack are in `skills/review-loop/references/`. Docs in `docs/`; the one README is `README.md`.
