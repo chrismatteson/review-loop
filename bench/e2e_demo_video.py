@@ -9,8 +9,10 @@ session ends when review-loop passes or `--max-calls` is reached.
 
 Afterwards this script runs `media_check.py` and `brand_check.py` on the result itself and copies the
 evidence to `--out`: the author's transcript, the ledger and round reports, the git log, both checks'
-output, the manifest, the README, three PNG frames, the mp4 when it is at most 3 MB, and `summary.json`.
-The exit code is 0 only when review-loop's final round passed and the harness's own media_check exited 0.
+output, the README, three PNG frames, `package/` (the mp4, which must be at most 3 MB, the manifest and every
+file the manifest lists, in the package's own layout) and `summary.json`. The harness runs media_check on
+that copy too (`media_check_committed.txt`), so the committed evidence passes the check by itself. The exit
+code is 0 only when review-loop's final round passed and both media_check runs exited 0.
 
 `--install` and the auth variables work as in e2e_claude.py. `--dry-run` only builds the repo and config in
 a temporary directory, with no `claude` and no model call, and prints where. Needs `claude`, ffmpeg and
@@ -41,12 +43,18 @@ import e2e_claude  # noqa: E402 -- reuse its install, auth and reviewer-config h
 PKG = e2e_claude.PKG
 LAUNCHER = e2e_claude.LAUNCHER
 CHECKS = PKG / "skills" / "review-loop" / "scripts" / "checks"
+sys.path.insert(0, str(CHECKS))
+import media_check  # noqa: E402 -- the manifest's format and path rules live there, once
+
 DEMO_DIR = "demo/schema-guard"
 VIDEO = f"{DEMO_DIR}/schema-guard.mp4"
 MANIFEST = f"{DEMO_DIR}/assets/manifest.json"
 PACKS = ["default", "brand-baseline", "demo", "media"]
 FRAME_WIDTH = 960
 MAX_VIDEO_COPY_BYTES = 3 * 1024 * 1024
+# The evidence's copy of the demo package: the video, the manifest and every file the manifest lists, in
+# the package's own layout, so media_check resolves the manifest's relative paths there too.
+PACKAGE_COPY = "package"
 
 SCHEMACHECK = '''"""Compare a CSV file's header with a saved JSON contract."""
 
@@ -316,6 +324,70 @@ def run_check(argv: list[str], repo: Path, env: dict[str, str]) -> tuple[int, st
     return result.returncode, result.stdout + result.stderr
 
 
+def copy_package(repo: Path, out: Path) -> list[str]:
+    """Copy the video, the manifest and every file the manifest lists to out/PACKAGE_COPY; return problems.
+
+    The layout is the demo package's, because manifest paths are relative to the video's directory. A
+    problem is a file that is missing or outside that directory, a manifest that cannot be read, or a video
+    over MAX_VIDEO_COPY_BYTES; the files that could be copied still are.
+    """
+    video, manifest_path = repo / VIDEO, repo / MANIFEST
+    root = Path(os.path.realpath(video.parent))
+    if not video.is_file():
+        return [f"{VIDEO} does not exist"]
+    problems = []
+    names = [video.name, str(manifest_path.relative_to(video.parent))]
+    if video.stat().st_size > MAX_VIDEO_COPY_BYTES:
+        names.remove(video.name)
+        problems.append(
+            f"{VIDEO} is {video.stat().st_size} bytes, over the {MAX_VIDEO_COPY_BYTES} copy cap"
+        )
+    try:
+        # media_check's own loader, so the copy refuses exactly the manifests the check refuses.
+        _, manifest = media_check.load_manifest(video, manifest_path)
+        names += [name for _, name in media_check.list_manifest_files(manifest)]
+    except (media_check.InputError, media_check.ManifestShapeError) as error:
+        problems.append(f"cannot read the manifest {MANIFEST}: {error}")
+    for name in dict.fromkeys(names):
+        try:
+            # os.path.realpath and os.path.isfile answer for any name (too long, a link to itself, inside
+            # a directory that cannot be entered); Path.resolve and Path.is_file raise on those.
+            source = Path(os.path.realpath(media_check.resolve_manifest_path(video, name)))
+            if not source.is_relative_to(root):
+                problems.append(f"{name} is outside {DEMO_DIR}")
+            elif not os.path.isfile(source):
+                problems.append(f"{name} is listed but does not exist")
+            else:
+                target = out / PACKAGE_COPY / source.relative_to(root)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(source, target)
+        except (OSError, ValueError) as error:  # an unreadable file; a NUL byte in the name
+            problems.append(f"{name} cannot be copied: {error}")
+    return problems
+
+
+def check_package_copy(repo: Path, out: Path, env: dict[str, str]) -> tuple[int, str]:
+    """Copy the package, run media_check on the copy as a reader would; return its exit code and output.
+
+    The exit code is media_check's own when it is non-zero (2 for a refused input, 127 for a missing tool)
+    and 1 when it is zero but a copy problem was found, so a bench run cannot pass on evidence that would
+    not pass when checked on its own.
+    """
+    problems = copy_package(repo, out)
+    copied = out / PACKAGE_COPY / VIDEO.rsplit("/", 1)[1]
+    manifest = out / PACKAGE_COPY / MANIFEST.removeprefix(f"{DEMO_DIR}/")
+    if copied.is_file() and manifest.is_file():
+        code, text = run_check(
+            [str(CHECKS / "media_check.py"), str(copied), "--manifest", str(manifest)], out, env
+        )
+    else:
+        code, text = 1, ""
+    if problems:
+        code = code or 1
+        text = "".join(f"copy problem: {p}\n" for p in problems) + text
+    return code, text
+
+
 def collect_evidence(repo: Path, out: Path, env: dict[str, str]) -> dict[str, Any]:
     """Run the checks on the author's result and copy the evidence into out; return summary fields."""
     video = repo / VIDEO
@@ -325,20 +397,20 @@ def collect_evidence(repo: Path, out: Path, env: dict[str, str]) -> dict[str, An
     (out / "media_check.txt").write_text(media_out)
     brand_code, brand_out = run_check([str(CHECKS / "brand_check.py")], repo, env)
     (out / "brand_check.txt").write_text(brand_out)
-    for relative in (MANIFEST, f"{DEMO_DIR}/README.md"):
-        if (repo / relative).is_file():
-            shutil.copy(repo / relative, out / Path(relative).name)
+    committed_code, committed_out = check_package_copy(repo, out, env)
+    (out / "media_check_committed.txt").write_text(committed_out)
+    if (repo / DEMO_DIR / "README.md").is_file():
+        shutil.copy(repo / DEMO_DIR / "README.md", out / "README.md")
     duration = probe_duration(video)
     size = video.stat().st_size if video.is_file() else None
     frames = extract_frames(video, duration, out) if duration else []
-    if size is not None and size <= MAX_VIDEO_COPY_BYTES:
-        shutil.copy(video, out / video.name)
     return {
         "media_check_exit": media_code,
+        "media_check_committed_exit": committed_code,
         "brand_check_exit": brand_code,
         "video_duration_s": duration,
         "video_bytes": size,
-        "video_copied": size is not None and size <= MAX_VIDEO_COPY_BYTES,
+        "video_copied": (out / PACKAGE_COPY / video.name).is_file(),
         "frames": frames,
     }
 
@@ -516,7 +588,8 @@ def run_demo_session(
             print(f"  {hit}", file=sys.stderr)
         return 1
     print(json.dumps(summary))
-    return 0 if passed and evidence["media_check_exit"] == 0 else 1
+    clean = evidence["media_check_exit"] == 0 and evidence["media_check_committed_exit"] == 0
+    return 0 if passed and clean else 1
 
 
 if __name__ == "__main__":

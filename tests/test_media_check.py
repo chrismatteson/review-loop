@@ -20,6 +20,7 @@ SKILL = ROOT / "skills" / "review-loop"
 CHECKS = SKILL / "scripts" / "checks"
 MAKE_DEMO = ROOT / "docs" / "examples" / "demo-video" / "make_demo.py"
 sys.path.insert(0, str(CHECKS))
+import demo_runs  # noqa: E402 -- a sibling test helper, imported by bare name
 import media_check  # noqa: E402 -- reused to measure the test audio, as the real check does
 
 
@@ -42,6 +43,21 @@ def run_ffmpeg(*args: str | Path) -> None:
         capture_output=True,
         timeout=120,
     )
+
+
+def find_pids_by_cmdline(text: str) -> list[int]:
+    """Return the pids of live processes whose command line contains `text` (Linux /proc)."""
+    found = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit() or int(entry.name) == os.getpid():
+            continue
+        try:
+            command = (entry / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:  # the process ended while we looked
+            continue
+        if text in command:
+            found.append(int(entry.name))
+    return found
 
 
 def make_tone(path: Path, lufs: float, seconds: int = 6) -> Path:
@@ -688,6 +704,30 @@ def test_missing_slide_or_music_fails_manifest(sample: dict[str, Path]) -> None:
     )  # one line only: nothing to compare, and it is not a pass
 
 
+def test_a_listed_path_that_cannot_be_looked_at_fails_as_missing_without_a_traceback(
+    sample: dict[str, Path],
+) -> None:
+    # A name over the file system's limit makes stat fail with ENAMETOOLONG, not "not found".
+    manifest = sample["base"] / "too-long.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "voice": {"source": "user"},
+                "sections": [{"slide": "s" * 5_000 + ".png", "voiceover": "v" * 5_000 + ".wav"}],
+            }
+        )
+    )
+    done = run_media_check_raw(sample["video"], "--manifest", manifest)
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stdout
+    lines = done.stdout.splitlines()
+    assert [line.split(" ", 2)[1] for line in lines] == ALL_IDS
+    by_id = {line.split(" ", 2)[1]: line for line in lines}
+    assert by_id["manifest"].startswith("FAIL manifest 2 of 2 listed files do not exist")
+    assert by_id["line-spread"].startswith("FAIL line-spread ")
+    assert "does not exist" in by_id["line-spread"]
+
+
 def test_no_manifest_skips_manifest_check(sample: dict[str, Path]) -> None:
     code, found = run_media_check(sample["video"])
     assert code == 0
@@ -708,10 +748,15 @@ def test_bad_inputs_exit_nonzero_with_a_one_line_message(sample: dict[str, Path]
     base = sample["base"]
     broken = base / "not-json.json"
     broken.write_text("{nope")
+    nested = base / "nested.json"
+    nested.write_text("[" * 200_000)
     cases: list[tuple[Path, list[str | Path]]] = [
         (base / "nonexistent.mp4", []),
         (sample["video"], ["--manifest", base / "nonexistent.json"]),
         (sample["video"], ["--manifest", broken]),
+        (sample["video"], ["--manifest", nested]),
+        (base / ("x" * 5_000 + ".mp4"), []),
+        (sample["video"], ["--manifest", base / ("x" * 5_000 + ".json")]),
     ]
     for video, args in cases:
         done = run_media_check_raw(video, *args)
@@ -1118,23 +1163,8 @@ def test_make_demo_meets_the_bars_with_a_voice_whose_peaks_are_far_above_its_lou
 def test_make_demo_with_only_ffmpeg_on_path_uses_flite_or_stays_silent(tmp_path: Path) -> None:
     """No say, piper or espeak-ng: the build takes flite where ffmpeg has it, else a silent video."""
     require_ffmpeg()
-    tools = tmp_path / "only-ffmpeg"
-    tools.mkdir()
-    linked = []
     # fc-match only where it exists: make_demo does not need it.
-    for name in ("ffmpeg", "ffprobe", "fc-match"):
-        found = shutil.which(name)
-        if found:
-            (tools / name).symlink_to(found)
-            linked.append(tools / name)
-
-    def starts_with_shebang(path: Path) -> bool:
-        with path.resolve().open("rb") as handle:
-            return handle.read(2) == b"#!"
-
-    # A tool that is a shell script (a wrapper around a relocated install) needs its interpreter.
-    if any(starts_with_shebang(p) for p in linked):
-        (tools / "bash").symlink_to(shutil.which("bash") or "bash")
+    tools = demo_runs.link_only_ffmpeg(tmp_path / "only-ffmpeg", "fc-match")
     has_flite = (
         "flite"
         in subprocess.run(
@@ -1175,3 +1205,15 @@ def test_an_unreadable_video_carries_ffprobes_own_message(tmp_path: Path) -> Non
     code, found = run_media_check(broken)
     assert code == 1
     assert "ffprobe exited" in found["container"][1], found["container"]
+
+
+def test_make_demo_names_how_ffmpeg_finds_a_font_on_stderr_after_the_probe(tmp_path: Path) -> None:
+    """With no font file for make_demo to name and no fc-match, ffmpeg's fontconfig picks one."""
+    require_ffmpeg()
+    (tmp_path / "brand.toml").write_text("")
+    done = demo_runs.run_make_demo_naming_no_font(
+        tmp_path, tmp_path / "demo", "--brand", tmp_path / "brand.toml"
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert demo_runs.NO_FC_MATCH_NOTE in done.stderr
+    assert "font" not in done.stdout.replace("fontconfig", "")

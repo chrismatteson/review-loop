@@ -47,6 +47,7 @@ mypy_path = ["skills/review-loop/scripts", "skills/review-loop/scripts/checks", 
 # is checked fully strict, which fails loudly rather than silently.
 module = [
     "conftest",
+    "demo_runs",
     "pack_checks",
     "test_bench",
     "test_brand_check",

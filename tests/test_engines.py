@@ -736,6 +736,25 @@ def test_kill_recorded_leaves_a_leaderless_group_whose_record_is_older_than_its_
         procs._signal_group(pgid, signal.SIGKILL)
 
 
+def test_kill_recorded_leaves_a_group_ps_shows_with_a_wrapped_elapsed_time(tmp_path, monkeypatch):
+    # procps prints this for a process that started after it read the uptime: a negative difference,
+    # wrapped. Seen for a member started a moment before the sweep, which then killed it.
+    listing = b"  4242  4241 47721-21:56:48\n  4243  4243       00:05\n"
+    monkeypatch.setattr(
+        procs,
+        "run_process",
+        lambda argv, **_kw: subprocess.CompletedProcess(list(argv), 0, listing, b""),
+    )
+    assert procs._list_groups() == {4241: {4242: 0}, 4243: {4243: 5}}
+    record = tmp_path / "processes"
+    now = time.time()
+    write_record(record, {"pgid": 4241, "at": now, "argv": ["sh"]})
+    signalled = []
+    monkeypatch.setattr(procs, "_signal_group", lambda pgid, signum: signalled.append(pgid))
+    assert procs.kill_recorded(record, alive_until=now - 30) == []
+    assert signalled == []
+
+
 def test_kill_recorded_leaves_a_group_whose_end_line_was_written(tmp_path):
     record = tmp_path / "processes"
     pgid, member = start_leaderless_group(record, 0)

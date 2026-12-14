@@ -17,6 +17,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -122,49 +123,32 @@ SLIDES = [
 ]
 
 
-def run_unchecked(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-    """Run a tool without a shell and return its result whatever the exit code; the caller decides.
+class DemoError(Exception):
+    """The build cannot go on; the message says why and main prints it as one `make_demo:` line."""
 
-    A tool that cannot start or does not finish in media_check.TOOL_SECONDS stops the build with one line.
+
+def run(command: list[str], check: bool = True, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    """Run a tool through media_check.run; a failure stops the build with the tool's own message.
+
+    With check=False a non-zero exit is returned for the caller to read.
     """
-    if kwargs.get("input") is None:
-        # A tool that waits for input must not wait on the terminal: it gets none.
-        kwargs.pop("input", None)
-        kwargs["stdin"] = subprocess.DEVNULL
     try:
-        return subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-            timeout=media_check.TOOL_SECONDS,
-            check=False,
-            **kwargs,
-        )
-    except subprocess.TimeoutExpired:
-        sys.exit(f"make_demo: {command[0]} did not finish within {media_check.TOOL_SECONDS} s")
+        return media_check.run(command, check=check, **kwargs)
+    except media_check.ToolError as error:
+        raise DemoError(f"{error} (command: {shlex.join(command)})") from error
     except OSError as error:
-        sys.exit(f"make_demo: cannot run {command[0]}: {error}")
-
-
-def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-    """Run a tool without a shell; a failure stops the build with the tool's own message."""
-    done = run_unchecked(command, **kwargs)
-    if done.returncode != 0:
-        sys.exit(
-            f"make_demo: command failed ({done.returncode}): {shlex.join(command)}\n{done.stderr[-2000:]}"
-        )
-    return done
+        raise DemoError(f"cannot run {command[0]}: {error}") from error
 
 
 def require_ffmpeg() -> None:
     """Stop with a clear message when ffmpeg, ffprobe or drawtext is missing."""
     for tool in ("ffmpeg", "ffprobe"):
         if not shutil.which(tool):
-            sys.exit(f"make_demo: {tool} not found on PATH; install ffmpeg (https://ffmpeg.org)")
+            raise DemoError(f"{tool} not found on PATH; install ffmpeg (https://ffmpeg.org)")
     filters = run(["ffmpeg", "-hide_banner", "-filters"]).stdout
     if not re.search(r"\bdrawtext\b", filters):
-        sys.exit(
-            "make_demo: this ffmpeg was built without the drawtext filter (needs libfreetype); "
+        raise DemoError(
+            "this ffmpeg was built without the drawtext filter (needs libfreetype); "
             "install a full ffmpeg build, e.g. from your package manager or https://ffmpeg.org"
         )
 
@@ -173,21 +157,30 @@ def find_font(family: str, explicit: Path | None) -> str | None:
     """Return a font file for the brand's first family, or None to let ffmpeg use its default font."""
     if explicit:
         if not explicit.is_file():
-            sys.exit(f"make_demo: --font {explicit} does not exist")
+            raise DemoError(f"--font {explicit} does not exist")
         return str(explicit)
     first = family.split(",")[0].strip()
     if shutil.which("fc-match"):
         # fc-match always answers; when the family is not installed it names the closest installed font.
-        found = run_unchecked(["fc-match", "-f", "%{file}", first]).stdout.strip()
+        found = run(["fc-match", "-f", "%{file}", first], check=False).stdout.strip()
         if found and Path(found).is_file():
             return found
     return next((c for c in FONT_CANDIDATES if Path(c).is_file()), None)
 
 
+def describe_default_font(family: str) -> str:
+    """Return the note for a build where find_font found no file: how ffmpeg's drawtext picks the font."""
+    if not shutil.which("fc-match"):
+        reason = "fc-match not found"
+    else:
+        reason = f"fc-match names no font file for {family.split(',')[0].strip()!r}"
+    return f"{reason}; ffmpeg's drawtext chooses the font through fontconfig (pass --font to choose one)"
+
+
 def quote_filter_path(path: str) -> str:
     """Quote a path for use as a filter option value."""
     if "'" in path:
-        sys.exit(f"make_demo: a quote in the path {path} cannot be used in an ffmpeg filter")
+        raise DemoError(f"a quote in the path {path} cannot be used in an ffmpeg filter")
     return "'" + path.replace("\\", "/").replace(":", "\\:") + "'"
 
 
@@ -375,9 +368,9 @@ def speak(voice: Voice, text: str, out: Path) -> None:
         return
     command = [a.replace("{out}", str(out)).replace("{text}", text) for a in voice.command]
     # piper reads the text from standard input; the other tools take it as an argument.
-    run(command, input=text if voice.text_via == "stdin" else None)
+    run(command, input_text=text if voice.text_via == "stdin" else None)
     if not out.is_file() or out.stat().st_size == 0:
-        sys.exit(f"make_demo: voice {voice.name} wrote no audio to {out}")
+        raise DemoError(f"voice {voice.name} wrote no audio to {out}")
 
 
 def normalise_loudness(source: Path, target: Path) -> None:
@@ -385,15 +378,7 @@ def normalise_loudness(source: Path, target: Path) -> None:
     try:
         media_normalise.normalise_file(source, target)
     except (media_check.InputError, media_check.ToolError, media_normalise.BarsNotReached) as error:
-        sys.exit(f"make_demo: cannot set the level of {source.name}: {error}")
-
-
-def probe_duration(path: Path) -> float:
-    """Length of a media file in seconds."""
-    done = run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]
-    )
-    return float(done.stdout.strip())
+        raise DemoError(f"cannot set the level of {source.name}: {error}") from error
 
 
 # ---- build -----------------------------------------------------------------------------------------
@@ -435,8 +420,9 @@ def composite(
     command += ["-movflags", "+faststart", f"{NAME}.mp4"]
     try:
         run(command, cwd=out)
-    except SystemExit:
-        # ffmpeg may have written a few bytes before it failed or timed out; that is not a video.
+    except BaseException:
+        # ffmpeg may have written a few bytes before it failed, timed out or was stopped by a signal
+        # (exit_on_signal makes the stop an exception); that is not a video.
         (out / f"{NAME}.mp4").unlink(missing_ok=True)
         raise
     return command
@@ -462,16 +448,20 @@ def build_video(
         try:
             return media_check.measure_loudness(video)
         except media_check.ToolError as error:
-            video.unlink(missing_ok=True)
-            sys.exit(f"make_demo: cannot measure {video.name}: {error}")
+            raise DemoError(f"cannot measure {video.name}: {error}") from error
 
     try:
-        media_normalise.reach_bars(
-            render, media_normalise.Levels(0.0, media_normalise.START_CEILING)
-        )
-    except media_normalise.BarsNotReached as error:
+        try:
+            media_normalise.reach_bars(
+                render, media_normalise.Levels(0.0, media_normalise.START_CEILING)
+            )
+        except media_normalise.BarsNotReached as error:
+            raise DemoError(str(error)) from error
+    except BaseException:
+        # A video whose level is unmeasured or out of the bars is not a result, nor is one cut short
+        # by a signal.
         video.unlink(missing_ok=True)
-        sys.exit(f"make_demo: {error}")
+        raise
     return commands[-1]
 
 
@@ -487,8 +477,8 @@ def build(out: Path, brand_path: Path, font_arg: Path | None) -> int:
                 f"below WCAG AA {brand_check.AA_RATIO}:1",
                 file=sys.stderr,
             )
-        sys.exit(
-            "make_demo: fix the colours above (run brand_check.py for the report); nothing was built"
+        raise DemoError(
+            "fix the colours above (run brand_check.py for the report); nothing was built"
         )
     too_long = {
         key: seconds
@@ -497,8 +487,8 @@ def build(out: Path, brand_path: Path, font_arg: Path | None) -> int:
     }
     if too_long:
         # The frame is a still picture, which media_check's freeze check fails past this length.
-        sys.exit(
-            f"make_demo: {', '.join(f'frames.{k} = {v}' for k, v in too_long.items())} is above "
+        raise DemoError(
+            f"{', '.join(f'frames.{k} = {v}' for k, v in too_long.items())} is above "
             f"{media_check.DEFAULT_MAX_FREEZE:g} s, the longest still picture media_check accepts; "
             "nothing was built"
         )
@@ -506,22 +496,22 @@ def build(out: Path, brand_path: Path, font_arg: Path | None) -> int:
         for sub in ("slides", "audio"):
             (out / "assets" / sub).mkdir(parents=True, exist_ok=True)
     except OSError as error:
-        sys.exit(f"make_demo: cannot create the output directory {out}: {error}")
+        raise DemoError(f"cannot create the output directory {out}: {error}") from error
     font = find_font(str(brand["type"]["family"]), font_arg)
-    if font is None:
-        print(
-            "make_demo: no font file found; using ffmpeg's default font (pass --font to choose one)"
-        )
     probe = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=1"]
     option = f"fontfile={quote_filter_path(font)}:" if font else ""
-    tried = run_unchecked(
-        probe + ["-vf", f"drawtext={option}text=x", "-frames:v", "1", "-f", "null", "-"]
+    tried = run(
+        probe + ["-vf", f"drawtext={option}text=x", "-frames:v", "1", "-f", "null", "-"],
+        check=False,
     )
     if tried.returncode != 0:
-        sys.exit(
-            "make_demo: drawtext cannot find a font; pass --font /path/to/font.ttf "
+        raise DemoError(
+            "drawtext cannot find a font; pass --font /path/to/font.ttf "
             f"(any TrueType font works)\n{tried.stderr[-500:]}"
         )
+    if font is None:
+        # The probe passed, so ffmpeg did find a font; saying "none found" first would be untrue.
+        print(f"make_demo: {describe_default_font(str(brand['type']['family']))}", file=sys.stderr)
     end_text = brand["frames"]["end_text"] or brand["brand"]["name"] or SLIDES[0].title
     renderer = Renderer(brand, font, out)
     images = [renderer.render(n, s, end_text) for n, s in enumerate(SLIDES, 1)]
@@ -547,7 +537,9 @@ def build(out: Path, brand_path: Path, font_arg: Path | None) -> int:
             target = Path("assets/audio") / f"{n:02d}.wav"
             normalise_loudness(raw, out / target)
             audio.append(target)
-            seconds.append(max(floor, probe_duration(out / target) + TAIL_SECONDS))
+            seconds.append(
+                max(floor, media_check.get_duration(media_check.probe(out / target)) + TAIL_SECONDS)
+            )
 
     command = build_video(out, images, audio, seconds)
     if voice is None:
@@ -583,9 +575,10 @@ def build(out: Path, brand_path: Path, font_arg: Path | None) -> int:
     }
     (out / "assets" / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    done = run_unchecked(
+    done = run(
         [sys.executable, str(CHECKS / "media_check.py"), f"{NAME}.mp4"]
         + ["--brand", str(brand_path.resolve())],
+        check=False,
         cwd=out,
     )
     (out / "CHECK.txt").write_text(done.stdout + done.stderr)
@@ -593,8 +586,17 @@ def build(out: Path, brand_path: Path, font_arg: Path | None) -> int:
     return done.returncode
 
 
+def exit_on_signal(signum: int, _frame: Any) -> None:
+    """Turn SIGTERM or SIGHUP into SystemExit, so `finally` and `except` clean up and ffmpeg is killed."""
+    raise SystemExit(128 + signum)
+
+
 def main() -> int:
     """Parse arguments and build."""
+    # Without this, SIGTERM and SIGHUP end Python at once and leave a partial video and a running ffmpeg.
+    # The same small handler as ux_render.py's.
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, exit_on_signal)
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument(
         "out", nargs="?", type=Path, default=Path(__file__).resolve().parent / "out"
@@ -613,6 +615,9 @@ def main() -> int:
     except brand_check.BrandError as error:
         print(f"make_demo: {error}", file=sys.stderr)
         return 2
+    except (DemoError, media_check.ToolError) as error:
+        print(f"make_demo: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

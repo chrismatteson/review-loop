@@ -1,0 +1,44 @@
+{
+  "audience": "Data engineers who receive CSV exports from other teams and decide whether to load them into a pipeline",
+  "subject": "Checking a CSV header against a saved JSON contract to catch a renamed column before the load",
+  "kind": "showcase",
+  "voice": {
+    "source": "default-tts",
+    "name": "espeak-ng en-us, 150 wpm",
+    "reason": "No brand file or custom voice is configured; espeak-ng is the only text-to-speech engine installed on this machine, and the review-loop checks normalised each line to -16 LUFS."
+  },
+  "command": "ffmpeg -y -loop 1 -framerate 25 -t 7.73 -i assets/slides/01.png -loop 1 -framerate 25 -t 8.9 -i assets/slides/02.png -loop 1 -framerate 25 -t 12.18 -i assets/slides/03.png -loop 1 -framerate 25 -t 7.18 -i assets/slides/04.png -loop 1 -framerate 25 -t 7.47 -i assets/slides/05.png -i assets/audio/01.wav -i assets/audio/02.wav -i assets/audio/03.wav -i assets/audio/04.wav -i assets/audio/05.wav -filter_complex \"[0:v][1:v][2:v][3:v][4:v]concat=n=5:v=1:a=0,format=yuv420p[v];[5:a]apad=whole_dur=7.73[a0];[6:a]apad=whole_dur=8.9[a1];[7:a]apad=whole_dur=12.18[a2];[8:a]apad=whole_dur=7.18[a3];[9:a]apad=whole_dur=7.47[a4];[a0][a1][a2][a3][a4]concat=n=5:v=0:a=1[a]\" -map \"[v]\" -map \"[a]\" -c:v libx264 -c:a aac -b:a 160k -movflags +faststart schema-guard.mp4",
+  "music": null,
+  "sources": [
+    "code/schemacheck.py",
+    "code/data/orders.csv",
+    "code/data/orders_renamed.csv",
+    "code/data/orders.contract.json",
+    "assets/capture/renamed.txt",
+    "assets/capture/ok.txt",
+    "assets/text/"
+  ],
+  "slides_command": "ffmpeg drawtext (DejaVu fonts, brand-baseline neutral palette) over the text files in assets/text/, one 1920x1080 frame per slide",
+  "sections": [
+    {
+      "slide": "assets/slides/01.png",
+      "voiceover": "assets/audio/01.wav"
+    },
+    {
+      "slide": "assets/slides/02.png",
+      "voiceover": "assets/audio/02.wav"
+    },
+    {
+      "slide": "assets/slides/03.png",
+      "voiceover": "assets/audio/03.wav"
+    },
+    {
+      "slide": "assets/slides/04.png",
+      "voiceover": "assets/audio/04.wav"
+    },
+    {
+      "slide": "assets/slides/05.png",
+      "voiceover": "assets/audio/05.wav"
+    }
+  ]
+}

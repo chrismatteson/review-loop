@@ -501,10 +501,8 @@ def measure_reading_grade(passages: list[tuple[str, str]], target: float) -> int
     )
     if total[0] < MIN_WORDS:
         print(
-            f"NOT APPLICABLE: only {total[0]} words of text, too few to measure; the reviewer judges it"
-        )
-        print(
-            f"too little text to measure ({total[0]} words over every page and text file; {MIN_WORDS} needed)"
+            f"NOT APPLICABLE: only {total[0]} words of text over every page and text file, too few to "
+            f"measure ({MIN_WORDS} needed); the reviewer judges it"
         )
         return 0
     corpus = compute_grade_from_counts(*total)

@@ -24,6 +24,7 @@ printed as `SKIP ... not run:` and nothing was verified.
 import argparse
 import json
 import math
+import os
 import re
 import shlex
 import shutil
@@ -152,15 +153,34 @@ class Result:
     detail: str
 
 
-def run(command: list[str], binary: bool = False) -> subprocess.CompletedProcess[Any]:
-    """Run a tool without a shell, capturing both streams; raise ToolError on a timeout or non-zero exit."""
+def run(
+    command: list[str],
+    binary: bool = False,
+    *,
+    cwd: Path | None = None,
+    input_text: str | None = None,
+    check: bool = True,
+) -> subprocess.CompletedProcess[Any]:
+    """Run a tool without a shell, capturing both streams; raise ToolError on a timeout or non-zero exit.
+
+    A tool that waits for input gets `input_text`, or nothing (never the terminal). With check=False a
+    non-zero exit is returned for the caller to read; a timeout still raises. A tool that cannot start
+    raises OSError. subprocess.run kills and waits for the child on any exception, SystemExit included.
+    """
     try:
         done = subprocess.run(
-            command, capture_output=True, text=not binary, timeout=TOOL_SECONDS, check=False
+            command,
+            capture_output=True,
+            text=not binary,
+            timeout=TOOL_SECONDS,
+            check=False,
+            cwd=cwd,
+            input=input_text,
+            stdin=None if input_text is not None else subprocess.DEVNULL,
         )
     except subprocess.TimeoutExpired as error:
         raise ToolError(f"{command[0]} did not finish within {TOOL_SECONDS} s") from error
-    if done.returncode != 0:
+    if check and done.returncode != 0:
         stderr = done.stderr.decode(errors="replace") if binary else done.stderr
         lines = stderr.strip().splitlines()
         raise ToolError(
@@ -510,7 +530,7 @@ def check_manifest(video: Path, manifest_path: Path | None, manifest: dict[str, 
     voice_problem = find_voice_problem(manifest)
     if voice_problem:
         problems.append(voice_problem)
-    missing = [name for _, name in files if not resolve_manifest_path(video, name).is_file()]
+    missing = [name for _, name in files if not os.path.isfile(resolve_manifest_path(video, name))]
     if missing:
         problems.append(
             f"{len(missing)} of {len(files)} listed files do not exist: {', '.join(missing)}; "
@@ -545,7 +565,7 @@ def check_line_spread(video: Path, manifest_path: Path | None, manifest: dict[st
     problems: list[str] = []
     for name in lines:
         path = resolve_manifest_path(video, name)
-        if not path.is_file():
+        if not os.path.isfile(path):
             problems.append(f"{name} is listed in the manifest but does not exist")
             continue
         try:
@@ -711,13 +731,13 @@ def check_audio_silent(has_sound: bool, manifest: dict[str, Any]) -> Result:
 def load_manifest(video: Path, explicit: Path | None) -> tuple[Path | None, dict[str, Any]]:
     """Return the manifest path and contents (default: assets/manifest.json beside the video)."""
     path = explicit or video.parent / "assets" / "manifest.json"
-    if not path.is_file():
+    if not os.path.isfile(path):
         if explicit:
             raise InputError(f"manifest {explicit} does not exist")
         return None, {}
     try:
         manifest = json.loads(path.read_text())
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:  # RecursionError: a deeply nested file
         raise InputError(f"manifest {path} cannot be read as JSON: {error}") from error
     if not isinstance(manifest, dict):
         raise InputError(f"manifest {path} must be a JSON object")
@@ -843,7 +863,7 @@ def main() -> int:
 
     # Arguments are validated before the tools are looked for, so a wrong path is exit 2 on every machine.
     try:
-        if not args.video.is_file():
+        if not os.path.isfile(args.video):
             raise InputError(f"video {args.video} does not exist")
         manifest_path, manifest = load_manifest(args.video, args.manifest)
         brand, _ = brand_check.load_brand(brand_check.find_brand_file(args.brand))

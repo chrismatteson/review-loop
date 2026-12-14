@@ -6,12 +6,21 @@ with media_check, the same way the check does.
 
 import json
 import os
+import signal
 import subprocess
 import sys
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from test_media_check import make_tone, make_video, require_ffmpeg, run_ffmpeg
+from test_media_check import (
+    find_pids_by_cmdline,
+    make_tone,
+    make_video,
+    require_ffmpeg,
+    run_ffmpeg,
+)
 
 ROOT = Path(__file__).parents[1]
 CHECKS = ROOT / "skills" / "review-loop" / "scripts" / "checks"
@@ -407,3 +416,40 @@ def test_only_chapter_and_timecode_data_tracks_count_as_carried() -> None:
         "stream 5 (data, gpmd)",
         "stream 6 (attachment, [0][0][0][0])",
     ]
+
+
+def wait_until(condition: Callable[[], object], seconds: float) -> object:
+    """Poll `condition` every 10 ms for `seconds`; return its last value."""
+    deadline = time.monotonic() + seconds
+    while True:
+        value = condition()
+        if value or time.monotonic() > deadline:
+            return value
+        time.sleep(0.01)
+
+
+def test_a_signal_during_a_render_kills_ffmpeg_and_leaves_no_scratch_file(tmp_path: Path) -> None:
+    require_ffmpeg()
+    # Quiet and long, so the first pass cannot be the last and each render and measurement takes a while.
+    source = make_tone(tmp_path / "quiet.wav", -30.0, seconds=120)
+    target = tmp_path / "out" / "result.wav"
+    target.parent.mkdir()
+    script = subprocess.Popen(
+        [sys.executable, str(CHECKS / "media_normalise.py"), str(source), str(target)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        scratch_text = str(target.parent / ".normalise-")
+        children = wait_until(lambda: find_pids_by_cmdline(scratch_text), 30)
+        assert children, "no ffmpeg ever worked on a .normalise- scratch file"
+        script.send_signal(signal.SIGTERM)
+        assert script.wait(timeout=30) == 128 + signal.SIGTERM
+    finally:
+        if script.poll() is None:
+            script.kill()
+            script.wait()
+        script.communicate()
+    assert wait_until(lambda: not find_pids_by_cmdline(scratch_text), 5), "ffmpeg is still running"
+    assert list(target.parent.iterdir()) == []

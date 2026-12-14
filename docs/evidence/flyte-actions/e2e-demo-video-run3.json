@@ -1,0 +1,26 @@
+{
+  "about": "Where the run was executed, read from the Flyte control plane (Action.get) after the run; not produced by the action itself.",
+  "actions": [
+    {
+      "runs": [
+        "e2e demo-video run 3 (docs/evidence/e2e-demo-video/run3-manifest-assets-passed/)"
+      ],
+      "flyte_run": "review-loop-packs-1-0-vc8d7q",
+      "action": "9jvle6l19e9ct2a0ipr2hzzfc",
+      "parent": "a0",
+      "task": "reviewloop-demo-e2e-run3.e2e",
+      "phase": "SUCCEEDED",
+      "attempts": 1,
+      "start_utc": "2026-12-13 20:16:08",
+      "end_utc": "2026-12-13 20:20:39",
+      "resources": {
+        "cpu": "2",
+        "memory": "4Gi",
+        "interruptible": true
+      },
+      "credential": "secret agent_factory_claude_token (subscription token), mounted as an env var",
+      "source_commit": "cf00e964c236e6b8e1621455072b8150f6e65da9",
+      "environment": "a venv built from requirements-dev.txt (--require-hashes) first on PATH; espeak-ng unpacked from Debian packages as the only voice, with ffmpeg's flite filter hidden"
+    }
+  ]
+}

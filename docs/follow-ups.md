@@ -4,7 +4,7 @@ Work that is known and deliberately left for later.
 
 ## Parallelise the test suite (pytest-xdist)
 
-`checks.sh` is dominated by pytest: 1302 tests, most of which start real `git` and review-loop
+`checks.sh` is dominated by pytest: 1323 tests (1302 when the timings below were measured), most of which start real `git` and review-loop
 processes. Measured on 2026-12-12 unless stated, 4 vCPUs, warm venv:
 
 | run | node load average | `checks.sh` end to end | pytest alone |

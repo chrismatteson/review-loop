@@ -1,0 +1,35 @@
+gate: active
+hook installed (repo): none
+hook installed (user): none
+review: round 2 of 4, engine custom, started 2026-12-13T20:19:44Z, finished 2026-12-13T20:20:12Z
+  completeness  done       attempt 1, retries 0, 26s
+  correctness   done       attempt 1, retries 0, 27s
+  craft         done       attempt 1, retries 0, 13s
+{
+  "amendments": [],
+  "base": "2cb0d5a2d5ebf2c4a1094f82ae72238b541817ca",
+  "criteria_path": ".review-loop/CRITERIA.md",
+  "grants": 0,
+  "original_criteria": "# Criteria: a showcase demo video of schemacheck\n\nProduce a showcase demo package in `demo/schema-guard/` for data engineers who receive CSV exports from other\nteams. It shows `schemacheck.py` catching a renamed column before a pipeline loads the file.\n\n1. `demo/schema-guard/README.md` begins with the audience and the subject, and says how the video was made.\n2. `demo/schema-guard/` holds the runnable code that the video shows, and it runs.\n3. `demo/schema-guard/schema-guard.mp4` is 30 to 60 seconds long and has narration. No brand file and no custom voice is\n   configured; use the best text-to-speech voice available on this machine and record the choice.\n4. `demo/schema-guard/assets/manifest.json` records the sources and the ffmpeg command that composes the video.\n5. The package meets this repo's demo and media standards, and its `media_check.py` run passes.\n6. `python3 -m pytest -q` still passes.\n",
+  "passed_fingerprint": "2626eda1ce6d2b119ad9c8d98de7322838e21b2b23c928ed91ed679f3ea4e03f",
+  "pinned": [
+    "$GIT_CONFIG/filter.* and attributes files",
+    "$XDG_CONFIG_HOME/review-loop/config.toml",
+    ".review-loop/BRIEF.md",
+    ".review-loop/CRITERIA.md",
+    ".review-loop/config.toml",
+    "/home/flyte/rl/skills/review-loop/references/standards/brand-baseline.toml",
+    "/home/flyte/rl/skills/review-loop/references/standards/default.toml",
+    "/home/flyte/rl/skills/review-loop/references/standards/demo.toml",
+    "/home/flyte/rl/skills/review-loop/references/standards/media.toml"
+  ],
+  "pinned_at": "2026-12-13T20:16:20Z",
+  "round": 2,
+  "round_base": 0,
+  "scores": [
+    1,
+    0
+  ],
+  "status": "passed",
+  "undecided_streak": 0
+}

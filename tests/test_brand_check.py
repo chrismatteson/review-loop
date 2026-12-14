@@ -6,8 +6,10 @@ make_demo.py needs ffmpeg for its own tests: they fail, not skip, without it (se
 import importlib
 import os
 import shutil
+import signal
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -21,6 +23,7 @@ TEMPLATE = SKILL / "references" / "brand" / "brand.toml"
 MAKE_DEMO = ROOT / "docs" / "examples" / "demo-video" / "make_demo.py"
 sys.path.insert(0, str(CHECKS))
 import brand_check  # noqa: E402 -- imported to test the colour maths directly
+import demo_runs  # noqa: E402 -- a sibling test helper, imported by bare name
 
 # ---- brand_check ---------------------------------------------------------------------------------
 
@@ -330,13 +333,23 @@ def test_make_demo_refuses_a_frame_longer_than_the_freeze_limit(tmp_path: Path) 
     assert not out.exists()
 
 
-def test_make_demo_with_a_voice_that_is_not_installed_stops_with_one_line(tmp_path: Path) -> None:
+@pytest.mark.parametrize("names_no_font", [False, True], ids=["host-fonts", "no-font-file-named"])
+def test_make_demo_with_a_voice_that_is_not_installed_stops_with_one_line(
+    tmp_path: Path, names_no_font: bool
+) -> None:
     mine = write_bad_brand(tmp_path, "voice", 'tts_command = "no-such-tts {text} {out}"')
-    done = run_make_demo(tmp_path, tmp_path / "demo", "--brand", mine)
+    args: list[str | Path] = [tmp_path / "demo", "--brand", mine]
+    if names_no_font:
+        done = demo_runs.run_make_demo_naming_no_font(tmp_path, *args, timeout=60)
+    else:
+        done = run_make_demo(tmp_path, *args)
     assert done.returncode != 0
     assert "Traceback" not in done.stderr
-    assert len(done.stderr.strip().splitlines()) == 1, done.stderr
-    assert "no-such-tts" in done.stderr
+    errors = demo_runs.list_error_lines(done.stderr)
+    assert len(errors) == 1, done.stderr
+    assert "no-such-tts" in errors[0]
+    if names_no_font:
+        assert done.stderr.splitlines() == [demo_runs.NO_FC_MATCH_NOTE, errors[0]]
 
 
 def test_make_demo_into_a_file_stops_with_one_line(tmp_path: Path) -> None:
@@ -371,6 +384,51 @@ def test_failed_composite_leaves_no_video(tmp_path: Path) -> None:
     assert not (out / "schema-check-demo.mp4").exists()
 
 
+def test_a_signal_during_the_composite_kills_ffmpeg_and_leaves_no_video(tmp_path: Path) -> None:
+    real = shutil.which("ffmpeg")
+    assert real, "ffmpeg must be on PATH"
+    fake_bin = tmp_path / "fake-bin"
+    fake_bin.mkdir()
+    (fake_bin / "ffmpeg").symlink_to(Path(__file__).parent / "fakes" / "ffmpeg.py")
+    out = tmp_path / "demo"
+    out.mkdir()
+    (out / "schema-check-demo.mp4").write_bytes(b"x" * 48)
+    pid_file = tmp_path / "ffmpeg.pid"
+    env = {
+        **os.environ,
+        "PATH": f"{fake_bin}{os.pathsep}{os.environ['PATH']}",
+        "FAKE_FFMPEG_REAL": real,
+        "FAKE_FFMPEG_HANG_ON": "concat",
+        "FAKE_FFMPEG_PID_FILE": str(pid_file),
+    }
+    build = subprocess.Popen(
+        [sys.executable, str(MAKE_DEMO), str(out)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        cwd=tmp_path,
+    )
+    try:
+        deadline = time.monotonic() + 120
+        while not pid_file.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert pid_file.exists(), "make_demo never reached the composite"
+        ffmpeg_pid = int(pid_file.read_text())
+        build.send_signal(signal.SIGTERM)
+        assert build.wait(timeout=30) == 128 + signal.SIGTERM
+    finally:
+        if build.poll() is None:
+            build.kill()
+            build.wait()
+        build.communicate()
+    deadline = time.monotonic() + 5
+    while Path(f"/proc/{ffmpeg_pid}").exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not Path(f"/proc/{ffmpeg_pid}").exists(), "ffmpeg is still running"
+    assert not (out / "schema-check-demo.mp4").exists()
+
+
 def load_make_demo() -> Any:
     sys.path.insert(0, str(MAKE_DEMO.parent))
     try:
@@ -384,7 +442,7 @@ def test_a_tool_that_outlives_the_timeout_stops_the_build_with_one_line(
 ) -> None:
     make_demo = load_make_demo()
     monkeypatch.setattr(make_demo.media_check, "TOOL_SECONDS", 0.2)
-    with pytest.raises(SystemExit) as stopped:
+    with pytest.raises(make_demo.DemoError) as stopped:
         make_demo.run(["sleep", "5"])
     message = str(stopped.value)
     assert "sleep" in message and "\n" not in message
@@ -392,7 +450,7 @@ def test_a_tool_that_outlives_the_timeout_stops_the_build_with_one_line(
 
 def test_a_tool_that_reads_standard_input_gets_none() -> None:
     make_demo = load_make_demo()
-    done = make_demo.run_unchecked(["cat"])
+    done = make_demo.run(["cat"], check=False)
     assert done.returncode == 0 and done.stdout == ""
 
 
@@ -447,3 +505,20 @@ def test_an_unusable_config_file_is_named_and_never_a_traceback(
     assert "Traceback" not in done.stderr
     assert path.name in done.stdout + done.stderr
     assert "PASS" not in done.stdout
+
+
+def test_a_video_whose_audio_never_reaches_the_bars_is_deleted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_demo = load_make_demo()
+    video = tmp_path / f"{make_demo.NAME}.mp4"
+
+    def write_video(*_args: object) -> list[str]:
+        video.write_bytes(b"x" * 100)  # what the composite would have written
+        return ["ffmpeg"]
+
+    monkeypatch.setattr(make_demo, "composite", write_video)
+    monkeypatch.setattr(make_demo.media_check, "measure_loudness", lambda _video: (-30.0, -20.0))
+    with pytest.raises(make_demo.DemoError, match="not inside the bars"):
+        make_demo.build_video(tmp_path, [tmp_path / "a.png"], [tmp_path / "a.wav"], [1.0])
+    assert not video.exists()

@@ -25,6 +25,7 @@ import argparse
 import math
 import os
 import shutil
+import signal
 import sys
 import tempfile
 from collections.abc import Callable
@@ -248,8 +249,17 @@ def format_outcome(outcome: Outcome) -> str:
     return f"PASS normalise {levels} after {passes}, filter {outcome.filter}"
 
 
+def exit_on_signal(signum: int, _frame: Any) -> None:
+    """Turn SIGTERM or SIGHUP into SystemExit, so `finally` removes the scratch file and ffmpeg is killed."""
+    raise SystemExit(128 + signum)
+
+
 def main() -> int:
     """Parse arguments, normalise, print the result line and return the exit code."""
+    # Without this, SIGTERM and SIGHUP end Python at once: the render's ffmpeg keeps running and
+    # the `.normalise-*` file stays beside OUT. This is the same small handler as ux_render.py's.
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, exit_on_signal)
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

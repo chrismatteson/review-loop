@@ -380,12 +380,16 @@ def _list_groups() -> dict[int, dict[int, int]]:
     )
     if shown.returncode != 0:
         raise ValueError(f"ps exited with status {shown.returncode}")
+    # No process has run since before 1970. A longer time is procps wrapping a negative difference: the
+    # process started after `ps` read the uptime, so it is the youngest there is.
+    impossible = time.time()
     groups: dict[int, dict[int, int]] = {}
     for row in shown.stdout.decode("utf-8", errors="replace").splitlines():
         if not row.strip():
             continue
         pid, pgid, etime = row.split()
-        groups.setdefault(int(pgid), {})[int(pid)] = _parse_etime(etime)
+        seconds = _parse_etime(etime)
+        groups.setdefault(int(pgid), {})[int(pid)] = 0 if seconds > impossible else seconds
     return groups
 
 

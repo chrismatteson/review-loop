@@ -51,3 +51,26 @@ re-render `command` calls `media_normalise.py` by an absolute path on the author
 
 The files are the same set as run1, and were scanned for the same credential patterns before they were
 committed.
+
+Runs 1 and 2 hold the video, the manifest and the frames but not the slides and WAVs their manifests list, so
+`media_check.py --manifest` reports `manifest` and `line-spread` as failing on them; the video alone passes.
+
+## run3-manifest-assets-passed
+
+The same harness, prompt, packs and espeak-ng setup as run2, run as child action `9jvle6l19e9ct2a0ipr2hzzfc`
+(cpu=2; its control-plane record, read with `Action.get`, is
+[`../flyte-actions/e2e-demo-video-run3.json`](../flyte-actions/e2e-demo-video-run3.json)), with Sonnet as author and judges. Here `collect_evidence` copies the video,
+the manifest and every file the manifest lists into `package/` in the demo's own layout, re-runs
+`media_check.py package/schema-guard.mp4 --manifest package/assets/manifest.json` on that copy, and fails the run
+when it does not exit 0. That output is `media_check_committed.txt`.
+
+The author recorded the voice as `default-tts`, `espeak-ng en-us, 150 wpm`, with its reason in the manifest, and
+levelled each line with `media_normalise.py`. Round 1 blocked on PY-004 (two demo files failed
+`ruff format --check`); round 2 passed (`"verdicts": ["block", "pass"]`). On the committed copy all 12 checks
+pass, `manifest` and `line-spread` included: 10 files listed and present, -16.2 LUFS, -2.7 dBTP, a 0.2 LU spread
+across 5 lines (`"media_check_committed_exit": 0`). The files were scanned for the same credential patterns
+before they were committed.
+
+The `README.md` in each run folder is the author's own package README, copied as written. Its `code/` and
+`assets/` paths are those of `demo/schema-guard/`, the author's package directory, of which the run folder
+holds `package/` only (run3), or the video and manifest (runs 1 and 2).
